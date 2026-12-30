@@ -96,16 +96,23 @@ tests/                  the gate
 
 ### Where a change goes
 
-| Change                         | File                                                              |
-| ------------------------------ | ----------------------------------------------------------------- |
-| Homepage wording               | `src/data/home.ts`                                                |
-| An engine's transport          | `src/data/engines.ts`                                             |
-| Its name, category or logo     | the catalog of libredb-studio-plugins, then as the next line      |
-| Any other fact about an engine | its published package, then update the catalog, `bun run engines` |
-| A blog post                    | the CMS, or `outstatic/content/posts/*.md`                        |
-| Domain, repo, external links   | `site.config.json`                                                |
-| A design token                 | `design-system/` **and** `src/styles/ds/` — the test hashes both  |
-| A contrast lift                | `src/styles/a11y.css`, with the measured ratio in a comment       |
+| Change                       | File                                                             |
+| ---------------------------- | ---------------------------------------------------------------- |
+| Homepage wording             | `src/data/home.ts`                                               |
+| An engine's transport        | `src/data/engines.ts`                                            |
+| A product's category or logo | `catalog/` in libredb-studio-plugins, then the steps below       |
+| Its name or any other fact   | its package's manifest there, then the steps below               |
+| A blog post                  | the CMS, or `outstatic/content/posts/*.md`                       |
+| Domain, repo, external links | `site.config.json`                                               |
+| A design token               | `design-system/` **and** `src/styles/ds/` — the test hashes both |
+| A contrast lift              | `src/styles/a11y.css`, with the measured ratio in a comment      |
+
+A change to a product reaches the site in these steps:
+
+1. Change the package's manifest, or the category or logo in `catalog/`, in libredb-studio-plugins.
+2. Wait for the release there: it publishes the package and, with it, the next `@libredb/provider-catalog`.
+3. Take that version here: on the branch of Dependabot's update, or with `bun add --exact --ignore-scripts @libredb/provider-catalog@<version>`.
+4. Run `bun run engines`, as under "Regenerating assets", and commit what it writes.
 
 ## Design system
 

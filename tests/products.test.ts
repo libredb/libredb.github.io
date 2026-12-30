@@ -33,7 +33,7 @@ describe('the reader of products.json', () => {
 
   it('refuses another schema', () => {
     expect(() => readProducts({ ...document(quokka), schema: 'libredb.provider-products/2' })).toThrow(
-      'products.json has the schema libredb.provider-products/2, and this site reads libredb.provider-products/1',
+      'products.json has the schema libredb.provider-products/2, and this site reads libredb.provider-products/1: change src/lib/products.mjs to the new schema before this update',
     );
   });
 
@@ -48,6 +48,13 @@ describe('the reader of products.json', () => {
       }
     },
   );
+
+  it('refuses a row without tested, naming the row, and takes one that lists no version', () => {
+    expect(() => readProducts(document(quokka, { ...wombat, tested: undefined }))).toThrow(
+      'products.json: wombat has no tested',
+    );
+    expect(readProducts(document({ ...quokka, tested: [] }))).toHaveLength(1);
+  });
 
   it('refuses markup in a name', () => {
     expect(() => readProducts(document({ ...quokka, name: 'Quokka <b>' }))).toThrow(
@@ -76,6 +83,12 @@ describe('the facts beside products.json', () => {
     expect([...joinFacts(rows, [facts])]).toEqual([[quokka, facts]]);
   });
 
+  it('joins an engine that keeps the id it had as a compatible product by its engine id', () => {
+    const own = { ...quokka, id: 'the-quokka' };
+    const facts = { typeId: 'quokka' };
+    expect([...joinFacts(readProducts(document(own, wombat)), [facts])]).toEqual([[own, facts]]);
+  });
+
   it('refuses an engine without facts, and facts without an engine, and says what to run', () => {
     expect(() => joinFacts(rows, [])).toThrow(
       'quokka is in products.json and not in engines.generated.json: run `bun run engines`',
@@ -91,6 +104,9 @@ describe('what the site makes of a row', () => {
     expect(markFile(readProducts(document(quokka))[0]!)).toBe('quokka.svg');
     const postgres = { ...quokka, id: 'postgres', engine: 'postgres', logo: 'https://example.com/logos/postgres.png' };
     expect(markFile(readProducts(document(postgres))[0]!)).toBe('postgresql.png');
+    expect(markFile({ ...quokka, id: 'the-quokka', logo: 'https://example.com/logos/the-quokka.svg' })).toBe(
+      'quokka.svg',
+    );
     expect(() => markFile({ ...quokka, logo: null })).toThrow('products.json: the engine quokka has no logo');
   });
 

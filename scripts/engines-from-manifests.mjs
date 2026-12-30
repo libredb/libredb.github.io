@@ -112,7 +112,8 @@ const PANELS = ['overview', 'performance', 'slowQueries', 'activeSessions', 'tab
 
 /** What the site says of one engine of products.json beside what that file says. */
 function readFacts(row) {
-  const label = `${row.package}: ${row.id}`;
+  const id = row.engine;
+  const label = `${row.package}: ${id}`;
   const tag = `${row.package}@${row.version}`;
   if (!tags.has(tag)) {
     throw new Error(`${options.plugins} has no tag ${tag}: run git -C ${options.plugins} fetch --tags origin`);
@@ -120,13 +121,15 @@ function readFacts(row) {
   const read = (path) => show(options.plugins, `refs/tags/${tag}`, path);
   const directory = `providers/${row.package.replace('@libredb/provider-', '')}`;
   const manifest = JSON.parse(read(`${directory}/libredb-provider.json`));
-  const engine = manifest.engines.find((e) => e.id === row.id);
+  const engine = manifest.engines.find((e) => e.id === id);
   if (!engine) throw new Error(`${label}: its manifest declares no such engine`);
-  const document = `${directory}/docs/${row.id}.md`;
+  const document = `${directory}/docs/${id}.md`;
   const text = read(document);
-  const reviewed = review[row.package]?.[row.id];
+  const reviewed = review[row.package]?.[id];
   if (!reviewed) {
-    throw new Error(`${label}: Studio's distribution/bundled-review.json does not hold it, so Studio does not ship it`);
+    throw new Error(
+      `${label}: Studio's distribution/bundled-review.json does not hold it, so Studio does not ship it: wait until Studio bundles it, or name the branch that does with --studio-ref`,
+    );
   }
   const { grants } = reviewed;
   if (!grants && (engine.agent || engine.mcp.exposable)) {
@@ -136,7 +139,7 @@ function readFacts(row) {
   const monitoring = engine.facets.monitoring ?? {};
   const notRunAgainst = NOT_RUN.map((said) => said.exec(text)?.[1]).find(Boolean) ?? null;
   return {
-    typeId: row.id,
+    typeId: id,
     document,
     summary:
       manifest.engines.length === 1 ? summary(JSON.parse(read(`${directory}/package.json`)).description, label) : null,
@@ -154,7 +157,7 @@ function readFacts(row) {
     agentMode: grants?.agentExecution === true,
     mcp: grants?.exposable === true ? (grants.statementRead === true ? 'statements' : 'schema') : 'none',
     notRunAgainst,
-    notMeasured: notMeasured(row.id, text, notRunAgainst, label),
+    notMeasured: notMeasured(id, text, notRunAgainst, label),
   };
 }
 

@@ -29,12 +29,17 @@ const REQUIRED = ['id', 'name', 'kind', 'engine', 'category', 'package', 'versio
  * @returns {ProductRow[]}
  */
 export function readProducts({ schema, products }) {
-  if (schema !== SCHEMA) throw new Error(`products.json has the schema ${schema}, and this site reads ${SCHEMA}`);
-  const engines = new Set(products.filter((row) => row.kind === 'engine').map((row) => row.id));
+  if (schema !== SCHEMA) {
+    throw new Error(
+      `products.json has the schema ${schema}, and this site reads ${SCHEMA}: change src/lib/products.mjs to the new schema before this update`,
+    );
+  }
+  const engines = new Set(products.filter((row) => row.kind === 'engine').map((row) => row.engine));
   const names = new Map();
   for (const [index, row] of products.entries()) {
     const label = `products.json: ${row.id || `row ${index + 1}`}`;
     for (const field of REQUIRED) if (!row[field]) throw new Error(`${label} has no ${field}`);
+    if (!Array.isArray(row.tested)) throw new Error(`${label} has no tested`);
     if (/[<>]/.test(row.name)) throw new Error(`${label}: the name ${row.name} holds markup`);
     if (names.has(row.name)) {
       throw new Error(`products.json: ${names.get(row.name)} and ${row.id} have one name, ${row.name}`);
@@ -49,7 +54,8 @@ export function readProducts({ schema, products }) {
 
 /**
  * Each engine of products.json with its facts of engines.generated.json. One without the other
- * is a catalog that was updated without the facts.
+ * is a catalog that was updated without the facts. They meet at `engine`, the type id: the `id` of a
+ * product that was listed before it had an engine of its own is another one.
  *
  * @template {{ typeId: string }} Facts
  * @param {ProductRow[]} rows
@@ -61,12 +67,12 @@ export function joinFacts(rows, facts) {
   const byId = new Map(facts.map((fact) => [fact.typeId, fact]));
   const joined = new Map();
   for (const row of engines) {
-    const fact = byId.get(row.id);
+    const fact = byId.get(row.engine);
     if (!fact) {
-      throw new Error(`${row.id} is in products.json and not in engines.generated.json: run \`bun run engines\``);
+      throw new Error(`${row.engine} is in products.json and not in engines.generated.json: run \`bun run engines\``);
     }
     joined.set(row, fact);
-    byId.delete(row.id);
+    byId.delete(row.engine);
   }
   for (const id of byId.keys()) {
     throw new Error(`${id} is in engines.generated.json and not in products.json: run \`bun run engines\``);
@@ -78,7 +84,7 @@ export function joinFacts(rows, facts) {
 const SITE_ID = { postgres: 'postgresql', mssql: 'sqlserver' };
 
 /** @param {ProductRow} row @returns {string} */
-export const siteId = (row) => SITE_ID[row.id] ?? row.id;
+export const siteId = (row) => SITE_ID[row.engine] ?? row.engine;
 
 /**
  * An engine's file under public/engines/: the site's id with the ending of the catalog's file.

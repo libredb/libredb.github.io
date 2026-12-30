@@ -21,6 +21,8 @@ afterAll(() => {
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
 interface Planted {
+  /** the id of its row in products.json, where that is not its engine id */
+  row?: string;
   engine?: object;
   /** the version products.json names, where no tag was made for it */
   version?: string;
@@ -78,7 +80,7 @@ function run(packages: Record<string, Planted>) {
       JSON.stringify({ name: `@libredb/provider-${id}`, description: 'No summary.' }),
     );
     manifest(id, 1);
-    write(`${CATALOG}/logos/${id}.svg`, `<svg><title>${id}</title></svg>`);
+    write(`${CATALOG}/logos/${packages[id]!.row ?? id}.svg`, `<svg><title>${id}</title></svg>`);
   }
   write(`${CATALOG}/package.json`, JSON.stringify({ version: '1.2.0' }));
   write(
@@ -86,7 +88,7 @@ function run(packages: Record<string, Planted>) {
     JSON.stringify({
       schema: 'libredb.provider-products/1',
       products: ids.map((id) => ({
-        id,
+        id: packages[id]!.row ?? id,
         name: `The ${id}`,
         kind: 'engine',
         engine: id,
@@ -95,7 +97,7 @@ function run(packages: Record<string, Planted>) {
         version: packages[id]!.version ?? '0.1.0',
         location: 'external',
         tested: ['1.0'],
-        logo: `https://example.com/logos/${id}.svg`,
+        logo: `https://example.com/logos/${packages[id]!.row ?? id}.svg`,
       })),
     }),
   );
@@ -141,6 +143,16 @@ describe('the script that writes the engines', () => {
     expect(mark('postgresql.svg')).toBe('<svg><title>postgres</title></svg>');
   });
 
+  it('takes the engine from the engine of a row and not from its id', () => {
+    const { stderr, written, marks, mark } = run({ quokka: { row: 'the-quokka' } });
+    expect(stderr).toBe('');
+    expect(written().engines.map((e) => [e.typeId, e.document])).toEqual([
+      ['quokka', 'providers/quokka/docs/quokka.md'],
+    ]);
+    expect(marks()).toEqual(['quokka.svg']);
+    expect(mark('quokka.svg')).toContain('quokka');
+  });
+
   const stops: [what: string, packages: Record<string, Planted>, sentence: string][] = [
     [
       'an engine without a write reach',
@@ -155,7 +167,7 @@ describe('the script that writes the engines', () => {
     [
       'an engine Studio does not ship',
       { numbat: {}, quokka: { reviewed: false } },
-      "@libredb/provider-quokka: quokka: Studio's distribution/bundled-review.json does not hold it",
+      "@libredb/provider-quokka: quokka: Studio's distribution/bundled-review.json does not hold it, so Studio does not ship it: wait until Studio bundles it, or name the branch that does with --studio-ref",
     ],
     [
       'a version without a tag',

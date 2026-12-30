@@ -254,7 +254,7 @@ const list = (names: string[], last: string) =>
 /** The products that connect through an engine's package under a name of their own. */
 const relativesOf = (row: ProductRow): Product[] =>
   products
-    .filter((p) => p.engine === row.id && p.kind !== 'engine')
+    .filter((p) => p.engine === row.engine && p.kind !== 'engine')
     .map((p) => ({ product: p.name, versions: p.tested }));
 
 /** A cancel, a panel or agent mode can be missing on a relative: the notes of its compatibility row say so. */
@@ -264,14 +264,14 @@ const lessElsewhere = (others: Product[]) =>
     : 'The other products that connect through this package can offer less.';
 
 /** What the package does not offer, one sentence a fact, the ones that decide a choice first. */
-function limits({ name, id }: ProductRow, e: Facts, others: Product[]): string {
+function limits({ name, engine }: ProductRow, e: Facts, others: Product[]): string {
   const said: string[] = [];
   if (e.notRunAgainst) {
     said.push(`Not run against ${e.notRunAgainst}${e.notRunAgainst === name ? ' itself' : ''} yet.`);
   }
   if (e.notMeasured.length > 0) said.push(`Not measured: ${list(e.notMeasured, 'and')}.`);
   if (e.writeReach === 'none') said.push('Read-only: the package has no code that writes.');
-  const { never } = CARDS[id] ?? {};
+  const { never } = CARDS[engine] ?? {};
   if (never) said.push(never);
   if (!e.browse) said.push('No object tree.');
   if (!e.cancel) said.push('The editor cannot cancel a running statement.');
@@ -280,7 +280,7 @@ function limits({ name, id }: ProductRow, e: Facts, others: Product[]): string {
     if (!e.rowEdit) said.push('No row editing in the grid.');
     if (!e.transaction) said.push('No transaction held open across statements.');
   }
-  const missing = PANEL_NAMES.filter(([panel]) => !e.panels.includes(panel)).map(([, name]) => name);
+  const missing = PANEL_NAMES.filter(([panel]) => !e.panels.includes(panel)).map(([, title]) => title);
   if (e.panels.length === 0) said.push('No monitoring panels.');
   else if (missing.length === PANEL_NAMES.length) said.push('Monitoring is an overview only.');
   else if (missing.length > 0) said.push(`No monitoring panel for ${list(missing, 'or')}.`);
@@ -326,10 +326,10 @@ const FEATURED = [
 const rank = (id: string) => (FEATURED.includes(id) ? FEATURED.indexOf(id) : FEATURED.length);
 
 const cards: Engine[] = [...joinFacts(products, generated.engines as Facts[])].map(([row, e]) => {
-  const card = CARDS[row.id];
-  if (!card) throw new Error(`${row.id} has no card: add its transport to CARDS`);
+  const card = CARDS[row.engine];
+  if (!card) throw new Error(`${row.engine} has no card: add its transport to CARDS`);
   const desc = card.desc ?? e.summary;
-  if (!desc) throw new Error(`${row.id} shares its package's description with another engine: write one in CARDS`);
+  if (!desc) throw new Error(`${row.engine} shares its package's description with another engine: write one in CARDS`);
   const others = relativesOf(row);
   return {
     id: siteId(row),
