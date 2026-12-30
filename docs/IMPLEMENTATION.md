@@ -90,21 +90,22 @@ src/
 
 outstatic/content/      what the CMS writes; what Astro reads
 cms/                    the Next app that hosts the Outstatic dashboard
-scripts/                contrast maths, the a11y gate, logo fetch, OG card
+scripts/                contrast maths, the a11y gate, engine facts, OG card
 tests/                  the gate
 ```
 
 ### Where a change goes
 
-| Change                            | File                                                             |
-| --------------------------------- | ---------------------------------------------------------------- |
-| Homepage wording                  | `src/data/home.ts`                                               |
-| An engine's category or transport | `src/data/engines.ts`                                            |
-| Any other fact about an engine    | its provider manifest, then `bun run engines`                    |
-| A blog post                       | the CMS, or `outstatic/content/posts/*.md`                       |
-| Domain, repo, external links      | `site.config.json`                                               |
-| A design token                    | `design-system/` **and** `src/styles/ds/` — the test hashes both |
-| A contrast lift                   | `src/styles/a11y.css`, with the measured ratio in a comment      |
+| Change                         | File                                                              |
+| ------------------------------ | ----------------------------------------------------------------- |
+| Homepage wording               | `src/data/home.ts`                                                |
+| An engine's transport          | `src/data/engines.ts`                                             |
+| Its name, category or logo     | the catalog of libredb-studio-plugins, then as the next line      |
+| Any other fact about an engine | its published package, then update the catalog, `bun run engines` |
+| A blog post                    | the CMS, or `outstatic/content/posts/*.md`                        |
+| Domain, repo, external links   | `site.config.json`                                                |
+| A design token                 | `design-system/` **and** `src/styles/ds/` — the test hashes both  |
+| A contrast lift                | `src/styles/a11y.css`, with the measured ratio in a comment       |
 
 ## Design system
 
@@ -178,8 +179,8 @@ drifts out of step.
 ## Regenerating assets
 
 ```sh
-./scripts/fetch-engine-logos.sh          # the fetched engine marks
-bun run engines --plugins ../libredb-studio-plugins --studio ../libredb-studio   # the engine data, and a mark for a new engine
+bun add --exact --ignore-scripts @libredb/provider-catalog@<version>   # the list of engines and products
+bun run engines --plugins ../libredb-studio-plugins --studio ../libredb-studio   # the facts beside that list, and the marks
 node scripts/logo-contrast-report.mjs    # how each reads on the white plate
 bun run build && bun run scripts/og/build-og.mjs   # public/og/default.png
 node scripts/contrast.mjs "#7f87a7" "#141829"   # one contrast pair

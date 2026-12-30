@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import catalog from '@libredb/provider-catalog/products.json';
 import generated from '../src/data/engines.generated.json';
 import {
   agentEngines,
@@ -16,11 +17,12 @@ import { faq } from '../src/data/faq';
 import { featureDetails } from '../src/data/features';
 import { databases } from '../src/data/home';
 import { supportersPage } from '../src/data/supporters';
+import { markFile, readProducts } from '../src/lib/products.mjs';
 
 /**
  * The engine cards make claims a reader can act on: which document to open, how the
  * package connects, and what it cannot do. All of them drifted while they were typed by
- * hand, so all but the category, the transport and a few descriptions now come from the
+ * hand, so all but the transport and a few descriptions now come from products.json and the
  * provider manifests. These hold the hand-written half to the generated one, and every
  * count on the site to the lists.
  */
@@ -28,8 +30,9 @@ const facts = new Map(generated.engines.map((e) => [e.document, e]));
 const factsOf = (document: string) => facts.get(document)!;
 
 describe('the generated file', () => {
-  it('names the commit of each repository it was read at', () => {
-    for (const source of Object.values(generated.sources)) expect(source.commit).toMatch(/^[0-9a-f]{40}$/);
+  it('names the catalog and the commit of Studio it was read at', () => {
+    expect(generated.sources['@libredb/provider-catalog'].version).toMatch(/^1\.\d+\.0$/);
+    expect(generated.sources['libredb/libredb-studio'].commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
   it('has each type id once, and each has a card', () => {
@@ -74,6 +77,14 @@ describe('engine card data is complete', () => {
       );
     }
   });
+
+  it('serves each mark as the catalog package has it', () => {
+    for (const row of readProducts(catalog).filter((r) => r.kind === 'engine')) {
+      const source = `node_modules/@libredb/provider-catalog/logos/${row.logo!.split('/').at(-1)}`;
+      const same = readFileSync(`public/engines/${markFile(row)}`).equals(readFileSync(source));
+      expect(same, `${markFile(row)} is not the file of the catalog: run \`bun run engines\``).toBe(true);
+    }
+  });
 });
 
 describe('the limits a card must not leave out', () => {
@@ -85,7 +96,7 @@ describe('the limits a card must not leave out', () => {
   });
 
   it('says that a package was not run against the vendor’s own service, on the card and in the FAQ', () => {
-    const notRun = generated.engines.filter((e) => e.notRunAgainst !== null).map((e) => e.name);
+    const notRun = engines.filter((e) => factsOf(e.document).notRunAgainst !== null).map((e) => e.name);
     // Written out: a document that says it in other words would drop its engine from the card without a word.
     expect(notRun.toSorted()).toEqual([
       'Amazon Athena',

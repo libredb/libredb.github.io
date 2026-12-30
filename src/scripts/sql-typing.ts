@@ -1,4 +1,4 @@
-import { demoStatus } from '../data/home';
+import { demoStatus } from '../data/demo-status';
 
 /** The SQL editor mock types its query out at two characters every 24ms, pauses,
  *  "runs", then shows the result grid — the prototype's exact cadence.

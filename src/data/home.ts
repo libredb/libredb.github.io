@@ -212,13 +212,6 @@ export const demoSql: Array<[token: 'cm' | 'kw' | 'pl' | 'str' | 'num', text: st
   ['pl', ';'],
 ];
 
-export const demoStatus = {
-  typing: '⌘⏎ to run',
-  typed: '⌘⏎ to run',
-  running: 'running…',
-  done: '50 rows · 14 ms',
-} as const;
-
 export const demoRows = [
   { id: 'b91c-4a…', email: 'ada@acme.dev', total: '12400', at: '2026-08-27 09:14:02' },
   { id: '4e2a-90…', email: 'kim@acme.dev', total: '8950', at: '2026-08-27 09:11:47' },

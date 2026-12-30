@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { engineDocument, engines, externalEngines, type EngineCategory } from '../data/engines';
+import { CATEGORIES, engineDocument, engines, externalEngines, type EngineCategory } from '../data/engines';
 import { databases } from '../data/home';
 import { site } from '../lib/site';
 
@@ -8,25 +8,6 @@ import { site } from '../lib/site';
 // first impression, useless for the question this page exists to answer: "is my
 // engine in here, and what exactly does it not do?" So this renders every engine
 // at once, grouped, with every limit visible without a click.
-const ORDER: EngineCategory[] = [
-  'SQL',
-  'Analytics',
-  'Federated',
-  'Document',
-  'Key-value',
-  'Wide-column',
-  'Graph',
-  'Vector',
-  'Search',
-  'Time-series',
-  'Streaming',
-  'Industrial',
-  'Network',
-  'Platform',
-  'Object store',
-  'Office and CRM',
-];
-
 const BLURBS: Record<EngineCategory, string> = {
   SQL: 'Relational servers and files, each queried in its own dialect as typed.',
   Analytics: 'Warehouses, columnar engines and in-process analytics, for scan-heavy queries over large tables.',
@@ -52,7 +33,7 @@ const BLURBS: Record<EngineCategory, string> = {
 // sum to the same externalEngines.length the heading and description state. The
 // embedded store (LibreDB, in Key-value) is named beside the counter instead of
 // being added to it.
-const groups = ORDER.map((cat) => ({
+const groups = CATEGORIES.map((cat) => ({
   cat,
   blurb: BLURBS[cat],
   items: engines.filter((e) => e.cat === cat),
