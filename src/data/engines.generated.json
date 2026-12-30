@@ -1,7 +1,7 @@
 {
   "note": "Written by scripts/engines-from-manifests.mjs: edit a provider manifest, never this file.",
   "sources": {
-    "@libredb/provider-catalog": { "version": "1.46.0" },
+    "@libredb/provider-catalog": { "version": "1.47.0" },
     "libredb/libredb-studio": { "commit": "db4413d0c3f7d6b26f7cb36c0fd62d70a2b7b835" }
   },
   "engines": [
