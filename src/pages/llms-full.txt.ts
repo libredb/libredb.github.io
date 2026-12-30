@@ -100,7 +100,7 @@ ${relativeList()}
 ### What each engine does NOT do
 
 These boundaries are documented rather than omitted. Agent mode, for example, runs
-statements on ${agentEngines.length} engines and not on the rest.
+statements on ${agentEngines.length} engines and the embedded LibreDB store, and not on the rest.
 
 ${engineLimits()}
 

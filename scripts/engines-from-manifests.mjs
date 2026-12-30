@@ -97,6 +97,49 @@ const NOT_RUN = [
   /(SAP HANA Cloud) is not measured\./,
 ];
 
+/**
+ * The hosted services and paid editions a document names as not measured, beside the server its
+ * package was run on. Each is written as the document writes it, and a document that no longer
+ * does ends the run: the card then has a sentence to lose, or another to gain.
+ */
+const NOT_MEASURED = {
+  chromadb: ['Chroma Cloud'],
+  consul: ['Consul Enterprise', 'a hosted Consul'],
+  couchdb: ['IBM Cloudant'],
+  dremio: ['Dremio Enterprise'],
+  greptimedb: ['GreptimeCloud'],
+  harper: ["Harper's cloud"],
+  hbase: ['the hosted HBase of a cloud'],
+  hive: ['hosted services such as EMR, Dataproc and CDP'],
+  impala: ['hosted services such as CDP'],
+  iotdb: ['TimechoDB'],
+  meilisearch: ['Meilisearch Cloud'],
+  nats: ['Synadia Cloud'],
+  pulsar: ['hosted services'],
+  questdb: ['QuestDB Enterprise', 'QuestDB Cloud'],
+  surrealdb: ['SurrealDB Cloud'],
+  tdengine: ['the Enterprise edition', 'TDengine Cloud'],
+  thethingsstack: ['The Things Stack Cloud', 'The Things Network'],
+  timeplus: ['Timeplus Enterprise'],
+};
+
+/** A line that says what was not measured and names a service or an edition. */
+const NAMES_A_SERVICE =
+  /^Not (?:measured|run): .*\b(?:Cloud|GreptimeCloud|cloud|Enterprise|[Hh]osted|Cloudant|TimechoDB)\b/m;
+
+function notMeasured(engine, text, notRunAgainst, label) {
+  const named = NOT_MEASURED[engine] ?? [];
+  const said = text.split('\n').filter((line) => /\bnot (?:measured|run|tried)\b/i.test(line));
+  for (const words of named) {
+    if (!said.some((line) => line.includes(words)))
+      throw new Error(`${label}: its document no longer names ${words} as not measured`);
+  }
+  if (named.length === 0 && notRunAgainst === null && NAMES_A_SERVICE.test(text)) {
+    throw new Error(`${label}: its document names a service that was not measured; add it to NOT_MEASURED`);
+  }
+  return named;
+}
+
 const PANELS = ['overview', 'performance', 'slowQueries', 'activeSessions', 'tables', 'indexes', 'storage'];
 /** The site's file name where it differs from the type id, as in engines.ts. */
 const MARK_NAME = { postgres: 'postgresql', mssql: 'sqlserver' };
@@ -152,6 +195,7 @@ function readPackage(name) {
       agentMode: grants?.agentExecution === true,
       mcp: grants?.exposable === true ? (grants.statementRead === true ? 'statements' : 'schema') : 'none',
       notRunAgainst,
+      notMeasured: notMeasured(engine.id, text, notRunAgainst, label),
       products: [...products].map(([product, tried]) => ({ product, versions: tried })),
       icon: engine.presentation.icon.shapes,
     };

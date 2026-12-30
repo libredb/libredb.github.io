@@ -35,7 +35,7 @@ export const faq = [
   },
   {
     q: 'What does the database agent do?',
-    a: `You state an objective; the agent runs read-only, budgeted queries and writes a report where every claim cites a result. It runs statements on ${agentEngines.length} of the engines, PostgreSQL, MySQL, SQL Server, Oracle and MongoDB among them, and the cards of the others on /databases say that it does not. Suggesting a query, which runs nothing, works on every connection.`,
+    a: `You state an objective; the agent runs read-only, budgeted queries and writes a report where every claim cites a result. It runs statements on ${agentEngines.length} of the engines, PostgreSQL, MySQL, SQL Server, Oracle and MongoDB among them, and the cards of the others on /databases say that it does not. LibreDB itself, the embedded store, has it too and is not in this count. Suggesting a query, which runs nothing, works on every connection.`,
   },
   {
     q: 'How is it secured for a team?',

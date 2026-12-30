@@ -81,6 +81,8 @@ interface Card {
   /** as the package's own document names it, without the port */
   transport: string;
   desc?: string;
+  /** what its document says it never does, where the package has one call that is not a read and so is not read-only */
+  never?: string;
 }
 
 const CARDS: Record<string, Card> = {
@@ -171,7 +173,7 @@ const CARDS: Record<string, Card> = {
   libsql: { cat: 'SQL', transport: 'Hrana over HTTP' },
   manticore: { cat: 'Search', transport: 'SQL over HTTP' },
   meilisearch: { cat: 'Search', transport: 'HTTP API' },
-  milvus: { cat: 'Vector', transport: 'gRPC API' },
+  milvus: { cat: 'Vector', transport: 'gRPC API', never: 'Read-only apart from Load and Release.' },
   modbus: { cat: 'Industrial', transport: 'Modbus TCP' },
   mongodb: { cat: 'Document', transport: 'MongoDB driver' },
   mqtt: { cat: 'Streaming', transport: 'MQTT 5.0' },
@@ -191,10 +193,18 @@ const CARDS: Record<string, Card> = {
   oxia: { cat: 'Key-value', transport: 'gRPC client API' },
   postgres: { cat: 'SQL', transport: 'PostgreSQL protocol, pg driver' },
   prometheus: { cat: 'Time-series', transport: 'Prometheus HTTP API' },
-  pulsar: { cat: 'Streaming', transport: 'Admin REST API' },
+  pulsar: {
+    cat: 'Streaming',
+    transport: 'Admin REST API',
+    never: 'The package publishes nothing, acknowledges nothing and creates no subscription.',
+  },
   qdrant: { cat: 'Vector', transport: 'REST API' },
   questdb: { cat: 'Time-series', transport: 'HTTP interface' },
-  rabbitmq: { cat: 'Streaming', transport: 'Management HTTP API and AMQP 0-9-1' },
+  rabbitmq: {
+    cat: 'Streaming',
+    transport: 'Management HTTP API and AMQP 0-9-1',
+    never: 'The package publishes, declares, purges and deletes nothing, and removes no message from a queue.',
+  },
   redis: { cat: 'Key-value', transport: 'Redis protocol, ioredis driver' },
   redshift: {
     cat: 'Analytics',
@@ -250,13 +260,25 @@ const PANEL_NAMES: [panel: string, name: string][] = [
 const list = (names: string[], last: string) =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`;
 
+/** The products an engine's package was tried with under another name than the engine's own. */
+const relativesOf = (e: Facts) => e.products.filter((p) => p.product !== e.name);
+
+/** A cancel, a panel or agent mode can be missing on a relative: the notes of its compatibility row say so. */
+const lessElsewhere = (others: Product[]) =>
+  others.length === 1
+    ? `${others[0]!.product}, which connects through this package too, can offer less.`
+    : 'The other products that connect through this package can offer less.';
+
 /** What the package does not offer, one sentence a fact, the ones that decide a choice first. */
 function limits(e: Facts): string {
   const said: string[] = [];
   if (e.notRunAgainst) {
     said.push(`Not run against ${e.notRunAgainst}${e.notRunAgainst === e.name ? ' itself' : ''} yet.`);
   }
+  if (e.notMeasured.length > 0) said.push(`Not measured: ${list(e.notMeasured, 'and')}.`);
   if (e.writeReach === 'none') said.push('Read-only: the package has no code that writes.');
+  const { never } = CARDS[e.typeId] ?? {};
+  if (never) said.push(never);
   if (!e.browse) said.push('No object tree.');
   if (!e.cancel) said.push('The editor cannot cancel a running statement.');
   if (e.readsSql && !e.plan) said.push('No plan view.');
@@ -273,7 +295,10 @@ function limits(e: Facts): string {
   else if (e.mcp === 'none') said.push('Not offered to MCP clients.');
   else if (e.mcp === 'schema') said.push('An MCP client reads the schema only.');
   if (!e.sshTunnel && e.port !== null) said.push('No SSH tunnel.');
-  return said.join(' ') || 'Every capability this page checks for is offered here.';
+  if (said.length === 0) said.push(`Every capability this page checks for is offered on ${e.name} itself.`);
+  const others = relativesOf(e);
+  if (others.length > 0) said.push(lessElsewhere(others));
+  return said.join(' ');
 }
 
 /** The homepage grid, most widely used first. Every list starts with these; the rest follow by name. */
@@ -322,7 +347,7 @@ const cards: Engine[] = facts.map((e) => {
     tr: e.port === null ? card.transport : `${card.transport} · ${e.port}`,
     not: limits(e),
     ...(e.location === 'embedded' && { embedded: true as const }),
-    relatives: e.products.filter((p) => p.product !== e.name),
+    relatives: relativesOf(e),
     agentMode: e.agentMode,
     notRun: e.notRunAgainst !== null,
     mcp: e.mcp,
@@ -344,10 +369,10 @@ export const relatives: (Product & { via: string })[] = engines.flatMap((e) =>
 export const connectableCount = externalEngines.length + relatives.length;
 
 /** The engines Studio lets an agent run send statements to, by its reviewed grants. */
-export const agentEngines: Engine[] = engines.filter((e) => e.agentMode);
+export const agentEngines: Engine[] = externalEngines.filter((e) => e.agentMode);
 
 /** The engines an MCP client can run statements on, by the same grants. */
-export const mcpStatementEngines: Engine[] = engines.filter((e) => e.mcp === 'statements');
+export const mcpStatementEngines: Engine[] = externalEngines.filter((e) => e.mcp === 'statements');
 
 export const featuredEngines: Engine[] = FEATURED.map((id) => {
   const engine = engines.find((e) => e.id === id);

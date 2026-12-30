@@ -84,7 +84,7 @@ export const supportersPage = {
   eyebrow: 'Supporters',
   headline: { before: 'Who pays for the parts ', gradient: 'we do not build' },
   intro:
-    'LibreDB Studio is MIT and self-hosted, but the work around it is not free: a build fleet, every engine and product to probe against, a public trial anyone can open, and the code-signing certificate the Windows binaries still lack. Where a company or an open-source programme covers one of those, it is named here.',
+    'LibreDB Studio is MIT and self-hosted, but the work around it is not free: a build fleet, servers of the engines and products to probe against, a public trial anyone can open, and the code-signing certificate the Windows binaries still lack. Where a company or an open-source programme covers one of those, it is named here.',
 
   empty: {
     kicker: 'Current supporters',
@@ -129,7 +129,7 @@ export const supportersPage = {
     },
     {
       t: 'Managed database instances',
-      d: 'Every supported engine is probed against a live server, not a mock. Managed instances are how the provider behaviour stays honest against the hosted versions people actually run.',
+      d: 'An engine we can run ourselves is checked against a live server. A service that only its vendor runs needs an account there, and some packages have not been run against theirs yet: their cards on /databases say so. Managed instances close that gap.',
     },
     {
       t: 'Model inference',

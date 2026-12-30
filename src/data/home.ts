@@ -158,7 +158,7 @@ export const databases = {
   eyebrow: `${externalEngines.length} engines`,
   headline: { lineOne: 'One interface.', gradient: 'Different engines.' },
   intro:
-    "Relational, document, key-value, graph, vector, time-series, streaming, analytical, search and federated query — the same tree, editor and grid over each of them, and each engine's real limits declared rather than papered over.",
+    "Relational, document, key-value, graph, vector, time-series, streaming, analytical, search and federated query — the same editor and grid over each of them, and each engine's real limits declared rather than papered over.",
   notDoTitle: 'What this engine does not do',
   notDoNote:
     'Stated because the alternative is a feature list that quietly breaks on the fourth engine. Capability flags come from the provider itself — a control that cannot work is hidden, not offered and then failed.',

@@ -13,6 +13,9 @@ import {
   relatives,
 } from '../src/data/engines';
 import { faq } from '../src/data/faq';
+import { featureDetails } from '../src/data/features';
+import { databases } from '../src/data/home';
+import { supportersPage } from '../src/data/supporters';
 
 /**
  * The engine cards make claims a reader can act on: which document to open, how the
@@ -83,7 +86,20 @@ describe('the limits a card must not leave out', () => {
 
   it('says that a package was not run against the vendor’s own service, on the card and in the FAQ', () => {
     const notRun = generated.engines.filter((e) => e.notRunAgainst !== null).map((e) => e.name);
-    expect(notRun).toContain('Amazon Athena');
+    // Written out: a document that says it in other words would drop its engine from the card without a word.
+    expect(notRun.toSorted()).toEqual([
+      'Amazon Athena',
+      'Amazon DynamoDB',
+      'Amazon Redshift',
+      'Databricks',
+      'Firestore',
+      'Google Cloud Spanner',
+      'Google Cloud Spanner (PostgreSQL)',
+      'Google Sheets',
+      'S3-compatible object storage',
+      'SAP HANA',
+      'Salesforce',
+    ]);
     expect(
       engines
         .filter((e) => e.not.startsWith('Not run against '))
@@ -95,9 +111,15 @@ describe('the limits a card must not leave out', () => {
     for (const name of notRun) expect(sentence).toContain(name);
   });
 
+  it('names the services and editions its document says were not measured', () => {
+    const named = engines.filter((e) => factsOf(e.document).notMeasured.length > 0);
+    expect(named.map((e) => e.id)).toContain('timeplus');
+    for (const e of named) for (const words of factsOf(e.document).notMeasured) expect(e.not, e.id).toContain(words);
+  });
+
   it('claims agent mode and MCP only where Studio grants them', () => {
     expect(agentEngines.length).toBeGreaterThan(0);
-    for (const e of engines) {
+    for (const e of externalEngines) {
       const granted = agentEngines.includes(e);
       expect(granted, e.id).toBe(factsOf(e.document).agentMode);
       expect(/No agent mode/.test(e.not), `${e.id}: the card and the grant disagree`).toBe(!granted);
@@ -107,7 +129,45 @@ describe('the limits a card must not leave out', () => {
   });
 });
 
+describe('the products that connect through another engine’s package', () => {
+  it('says on the card that they can offer less than the engine itself', () => {
+    expect(engines.filter((e) => e.relatives.length > 0).length).toBeGreaterThan(0);
+    for (const e of engines) expect(e.not.includes('can offer less'), e.id).toBe(e.relatives.length > 0);
+  });
+
+  it('claims every capability for the engine named on the card alone', () => {
+    for (const e of engines) {
+      if (e.not.startsWith('Every capability')) expect(e.not, e.id).toContain(`on ${e.name} itself.`);
+    }
+  });
+});
+
+describe('the pages beside /databases', () => {
+  it('do not claim a live server for every engine while a card says that a service was not tried', () => {
+    expect(engines.some((e) => e.notRun)).toBe(true);
+    expect(JSON.stringify(supportersPage)).not.toMatch(/every supported engine is probed/i);
+  });
+});
+
 describe('the counts are computed', () => {
+  it('counts the engines agent mode and MCP reach as every other count does, without the embedded store', () => {
+    const embedded = engines.filter((e) => e.embedded);
+    expect(embedded.map((e) => e.agentMode)).toEqual([true]);
+    expect([...agentEngines, ...mcpStatementEngines].filter((e) => e.embedded)).toEqual([]);
+    const agent = faq.find((f) => f.q === 'What does the database agent do?')!.a;
+    const limits = featureDetails.map((f) => f.limit).filter((limit) => limit?.includes('Agent mode sends statements'));
+    expect(limits).toHaveLength(1);
+    for (const text of [agent, ...limits]) {
+      expect(text).toContain(`on ${agentEngines.length} of the engines`);
+      expect(text).toContain('LibreDB itself, the embedded store,');
+    }
+  });
+
+  it('claims no object tree for every engine while a card says there is none', () => {
+    expect(engines.some((e) => e.not.includes('No object tree.'))).toBe(true);
+    expect(databases.intro).not.toMatch(/\btree\b/);
+  });
+
   it('flags exactly one entry as the embedded store, and it is LibreDB', () => {
     expect(engines.filter((e) => e.embedded).map((e) => e.id)).toEqual(['libredb']);
     expect(externalEngines.length).toBe(engines.length - 1);
