@@ -12,7 +12,7 @@
     "scripts/logo-contrast-report.mjs",
     "scripts/contrast.mjs",
   ],
-  "project": ["src/**/*.{astro,ts}", "scripts/**/*.mjs", "tests/**/*.ts"],
+  "project": ["src/**/*.{astro,ts,mjs}", "scripts/**/*.mjs", "tests/**/*.ts"],
 
   // A type or const used only inside its own file is a `export` that could be
   // dropped, not dead code. Flagging those would be churn, not signal.

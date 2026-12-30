@@ -19,6 +19,15 @@ updates:
       - dependency-name: 'typescript'
         versions: ['>=7']
     groups:
+      # The list of engines, products and marks the site shows. It is a PR of its own, so it holds up no
+      # other update. A red one means `bun run engines` is owed: the list has an engine the site has no
+      # facts for, or a mark that public/engines/ does not have. With a new engine that Studio does not
+      # bundle yet, that run ends and the PR stays red until Studio does, or `--studio-ref` names the
+      # branch that bundles it. A green one can still owe it, since the
+      # port and the limits on a card stay those of the last run until the next.
+      provider-catalog:
+        patterns:
+          - '@libredb/provider-catalog'
       # Batch all non-major updates into a single PR to cut review noise.
       # Major bumps still arrive as individual PRs (they need manual review).
       minor-and-patch:

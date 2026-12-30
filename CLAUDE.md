@@ -32,7 +32,8 @@ bun run cms                                         # Outstatic dashboard (needs
 The recurring bug in this repo's history is a **second copy of a list** that drifts. Several things exist specifically to prevent that; do not reintroduce a copy.
 
 - **`site.config.json`** — domain, repo, external links, version, route inventory. `astro.config.mjs`, every canonical URL, the footer version chip and `llms.txt` derive from it. `tests/domain.test.ts` asserts `site.routes` against what `dist/` actually built.
-- **`src/data/engines.generated.json`**: every fact about an engine, written by `bun run engines` from the provider manifests. **Never edit it**; counts come from the lists in `engines.ts`, never from prose.
+- **`products.json` of the npm package `@libredb/provider-catalog`**: every engine and compatible product with its name, category, package, tried versions and logo. The plugins repository publishes it; the site reads it through `src/lib/products.mjs` and keeps no copy of a field.
+- **`src/data/engines.generated.json`** and **`public/engines/`**: what `products.json` does not hold about an engine (port, limits, grants, document), and the catalog's marks under the site's ids. `bun run engines` writes both and is owed after every update of the catalog package. **Never edit them**; counts come from the lists in `engines.ts`, never from prose.
 - **`src/data/*.ts`** — all page copy. Components render; they do not hold prose.
 - **`src/styles/ds/`** — a byte-identical copy of `design-system/`. **Never edit it**; `tests/ds-integrity.test.ts` hashes both. Site-level additions live beside it: `a11y.css` (contrast lifts, each with its measured ratio), `console.css`, `doc.css`, `prose.css`, `diagram.css`.
 - **Generated text files** — `llms.txt`, `llms-full.txt` and `docker-compose.example.yml` are Astro endpoints (`src/pages/*.txt.ts`) rendering the same data the pages render. They were static files once and went stale in both directions.

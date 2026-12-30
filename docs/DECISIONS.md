@@ -318,24 +318,18 @@ the prototype's raw `rgba()`, which is the same composite through the token.
 ## Engine marks
 
 Every mark is **self-hosted** in `public/engines/` (the prototype hot-linked
-jsDelivr and `cdn.simpleicons.org`). `scripts/fetch-engine-logos.sh` re-downloads
-those that come from a CDN, with devicon pinned to `v2.17.0`; `@latest` is
-a moving target that can restructure a path and break a production build.
+jsDelivr and `cdn.simpleicons.org`), so a CDN outage does not take the page with
+it. The files are those of the npm package `@libredb/provider-catalog`, copied by
+`bun run engines` under the ids the site uses, and `tests/engines.test.ts` holds
+each one equal to the package's. A mark is therefore changed in the catalog of
+libredb-studio-plugins and never here; its `logo-sources.json` names where each
+file is from.
 
-Three ids deliberately differ from their upstream slug — `libsql` is served as
-`turso`, `druid` as `apachedruid`, `kafka` as `apachekafka`. Renaming them to
-match breaks the fetch.
-
-The other marks are not fetched. `libredb.svg` is our own. Most are the generic
-marks the product draws for itself, stroked in `#334155`: an engine's provider
-manifest carries its icon, and `scripts/engines-from-manifests.mjs` writes the
-file for an engine that has none yet.
-The product chose not to use those vendors' logos (Neo4j's provider doc lists it
-as a known limitation), and the site does not show a vendor mark the product
-itself refuses; Db2 has no CDN mark in any case. Databend's is
-its official icon, used at the Databend team's request
-(databendlabs/databend-docs#3512), paths and colours unchanged. The fetch
-script's header names each.
+An engine whose vendor logo the product does not use (Neo4j, Milvus, Qdrant,
+InfluxDB, Oxia, Db2 and others) has a generic mark there, stroked in `#334155`,
+and the site does not show a vendor mark the product itself refuses. Databend's
+is its official icon, used at the Databend team's request
+(databendlabs/databend-docs#3512), paths and colours unchanged.
 
 **Open question for design.** Five marks are faint on the white hexagon plate the
 design specifies, the first four near-invisible:

@@ -1,53 +1,45 @@
 /**
- * Writes src/data/engines.generated.json, and the mark of every engine that has no
- * file under public/engines/ yet, from the provider packages of libredb-studio-plugins.
+ * Writes src/data/engines.generated.json and the marks under public/engines/.
  *
- *   node scripts/engines-from-manifests.mjs --plugins ../libredb-studio-plugins \
- *     --studio ../libredb-studio [--ref origin/main] [--studio-ref origin/main] \
- *     [--also <package directory>=<ref>]...
+ *   bun run engines --plugins ../libredb-studio-plugins --studio ../libredb-studio \
+ *     [--studio-ref origin/main]
  *
- * What an engine is called, its port, its limits and the products it was tried with are
- * what its package's libredb-provider.json declares. What agent mode and MCP clients may
- * do is not the package's to say: Studio grants it, so it is read from Studio's reviewed
- * grants, distribution/bundled-review.json. Both repositories are read with `git show`
- * at a commit the output names, never from a working tree.
+ * Which engines there are, and each one's name, category, package, version, tried products
+ * and logo, is what products.json of the installed @libredb/provider-catalog says, and the
+ * site reads that itself. This writes what products.json does not hold: an engine's port, its
+ * limits and its document, from its package's libredb-provider.json, package.json and docs/ at
+ * the tag of the version products.json names, so the facts are those of the published package.
+ * What agent mode and MCP clients may do is not the package's to say: Studio grants it, so it
+ * is read from Studio's reviewed grants, distribution/bundled-review.json, at a commit the
+ * output names. Both repositories are read with `git show`, never from a working tree.
  *
- * `--also` reads one package from another ref, for a package that is not on main yet.
- *
- * A mark is the icon the manifest carries, the one Studio shows for the engine, drawn in
- * the same slate as the generic marks beside it. An existing file is never overwritten.
+ * A mark is the catalog's own file, copied under the id the site uses. Run this after every
+ * update of @libredb/provider-catalog.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import prettier from 'prettier';
+import { markFile, readProducts } from '../src/lib/products.mjs';
 
 const OUT = 'src/data/engines.generated.json';
 const MARKS = 'public/engines';
-const STROKE = '#334155';
+const CATALOG = 'node_modules/@libredb/provider-catalog';
 
-const options = { ref: 'origin/main', 'studio-ref': 'origin/main', also: new Map() };
+const options = { 'studio-ref': 'origin/main' };
 for (let i = 2; i < process.argv.length; i += 2) {
   const name = process.argv[i].replace(/^--/, '');
   const value = process.argv[i + 1];
   if (value === undefined) throw new Error(`--${name} needs a value`);
-  if (name === 'also') options.also.set(...value.split('='));
-  else if (['plugins', 'studio', 'ref', 'studio-ref'].includes(name)) options[name] = value;
+  if (['plugins', 'studio', 'studio-ref'].includes(name)) options[name] = value;
   else throw new Error(`unknown option --${name}`);
 }
 if (!options.plugins || !options.studio) throw new Error('--plugins and --studio name the two checkouts');
 
 const git = (repo, ...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
-const commit = (repo, ref) => git(repo, 'rev-parse', `${ref}^{commit}`).trim();
 const show = (repo, ref, path) => git(repo, 'show', `${ref}:${path}`);
-const directories = (ref) =>
-  git(options.plugins, 'ls-tree', '--name-only', ref, 'providers/')
-    .split('\n')
-    .filter(Boolean)
-    .map((path) => path.slice('providers/'.length));
-
-const main = commit(options.plugins, options.ref);
-const also = new Map([...options.also].map(([name, ref]) => [name, commit(options.plugins, ref)]));
-const studio = commit(options.studio, options['studio-ref']);
+const studio = git(options.studio, 'rev-parse', `${options['studio-ref']}^{commit}`).trim();
+const tags = new Set(git(options.plugins, 'tag').split('\n'));
 const review = JSON.parse(show(options.studio, studio, 'distribution/bundled-review.json'));
 
 /** A field the site cannot do without: left out of the file, it would change a count or a limit in silence. */
@@ -56,59 +48,12 @@ function stated(value, field, label) {
   return value;
 }
 
-function plainName(name, label) {
-  if (/[<>]/.test(name)) throw new Error(`${label}: the name ${name} holds markup`);
-  return name;
-}
-
-/** Ends the run where two engines state one product, which every count would then hold twice. */
-function eachProductOnce(engines) {
-  const owner = new Map();
-  for (const engine of engines) {
-    for (const name of new Set([engine.name, ...engine.products.map((p) => p.product)])) {
-      if (owner.has(name)) throw new Error(`${name} is stated by ${owner.get(name)} and by ${engine.package}`);
-      owner.set(name, engine.package);
-    }
-  }
-  return engines;
-}
-
 /** "The Oracle Database provider of LibreDB Studio: SQL and ..." -> "SQL and ..." */
 function summary(description, label) {
   const text = /^.*? provider of LibreDB Studio[^:]*: (.+)$/s.exec(description)?.[1] ?? null;
   if (text === null) return null;
   if (/[<>]/.test(text)) throw new Error(`${label}: the description holds markup`);
   return `${text[0].toUpperCase()}${text.slice(1)}`.replace(/([^.])$/, '$1.');
-}
-
-function versions(row) {
-  const v = row.versions;
-  if (v.kind === 'list') return v.list;
-  if (v.kind === 'range') return [`${v.from} to ${v.to}`];
-  if (v.kind === 'service') return [`hosted service, measured ${v.measured}`];
-  throw new Error(`${row.product}: unknown versions kind ${v.kind}`);
-}
-
-const attribute = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-
-/** An engine's icon as a file: only the shapes and attributes the manifest schema has. */
-function mark(engine) {
-  const allowed = {
-    path: ['d', 'fill', 'stroke'],
-    circle: ['cx', 'cy', 'r', 'fill', 'stroke'],
-    ellipse: ['cx', 'cy', 'rx', 'ry'],
-    rect: ['x', 'y', 'width', 'height', 'rx'],
-    polyline: ['points'],
-  };
-  const shapes = engine.icon.map((shape) => {
-    const [[tag, attributes]] = Object.entries(shape);
-    const written = Object.entries(attributes).map(([name, value]) => {
-      if (!allowed[tag]?.includes(name)) throw new Error(`${engine.typeId}: unexpected ${tag}.${name} in the icon`);
-      return `${name}="${attribute(value === 'currentColor' ? STROKE : value)}"`;
-    });
-    return `<${tag} ${written.join(' ')}/>`;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${STROKE}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>${attribute(engine.name)} (generic mark)</title>${shapes.join('')}</svg>\n`;
 }
 
 /** The ways a package's document says that it was not run against the vendor's own service. */
@@ -164,87 +109,72 @@ function notMeasured(engine, text, notRunAgainst, label) {
 }
 
 const PANELS = ['overview', 'performance', 'slowQueries', 'activeSessions', 'tables', 'indexes', 'storage'];
-/** The site's file name where it differs from the type id, as in engines.ts. */
-const MARK_NAME = { postgres: 'postgresql', mssql: 'sqlserver' };
 
-/**
- * Every engine of every package as one plain list: the engine's id and name, its package,
- * where it runs, its port, the products with the versions they were tried at, what it can
- * do and its icon. This is the only function that knows where the facts are kept;
- * everything below works from the list it answers.
- */
-function readEngines() {
-  const names = [...new Set([...directories(main), ...also.keys()])].sort();
-  return eachProductOnce(names.flatMap(readPackage));
-}
-
-function readPackage(name) {
-  const at = also.get(name) ?? main;
-  const directory = `providers/${name}`;
-  const manifest = JSON.parse(show(options.plugins, at, `${directory}/libredb-provider.json`));
-  const pkg = JSON.parse(show(options.plugins, at, `${directory}/package.json`));
-  return manifest.engines.map((engine) => {
-    const label = `${pkg.name}: ${engine.id}`;
-    const document = `${directory}/docs/${engine.id}.md`;
-    const text = show(options.plugins, at, document);
-    const grants = review[pkg.name]?.[engine.id]?.grants;
-    if (!grants && (engine.agent || engine.mcp.exposable)) {
-      throw new Error(`${label}: claims agent mode or MCP, and Studio has no reviewed grant for it`);
-    }
-    const { console: calls, objects } = manifest.calls;
-    const monitoring = engine.facets.monitoring ?? {};
-    const rows = manifest.compatibility.filter((row) => row.engine === engine.id);
-    const products = new Map();
-    for (const row of rows) {
-      const product = plainName(stated(row.product, 'product', label), label);
-      products.set(product, [...(products.get(product) ?? []), ...versions(row)]);
-    }
-    const notRunAgainst = NOT_RUN.map((said) => said.exec(text)?.[1]).find(Boolean) ?? null;
-    return {
-      typeId: engine.id,
-      name: plainName(stated(engine.displayName, 'displayName', label), label),
-      package: pkg.name,
-      document,
-      summary: manifest.engines.length === 1 ? summary(pkg.description, label) : null,
-      location: stated(engine.location, 'location', label),
-      port: engine.connection.defaults?.port ?? null,
-      readsSql: engine.sqlText.readsSqlText,
-      writeReach: stated(engine.policy.writeReach, 'writeReach', label),
-      cancel: calls.cancel === 'offered',
-      transaction: calls.transaction === 'offered',
-      browse: objects?.tree === 'offered' || objects?.keyScan === 'offered',
-      plan: Boolean(engine.editor.explainFormat),
-      rowEdit: engine.sqlWriting?.forms?.inlineRowEdit === 'offered',
-      panels:
-        manifest.calls.monitoring?.panel === 'offered' ? PANELS.filter((panel) => monitoring[panel] === 'offered') : [],
-      sshTunnel: engine.connection.sshTunnel.offered,
-      agentMode: grants?.agentExecution === true,
-      mcp: grants?.exposable === true ? (grants.statementRead === true ? 'statements' : 'schema') : 'none',
-      notRunAgainst,
-      notMeasured: notMeasured(engine.id, text, notRunAgainst, label),
-      products: [...products].map(([product, tried]) => ({ product, versions: tried })),
-      icon: engine.presentation.icon.shapes,
-    };
-  });
-}
-
-const list = readEngines();
-for (const engine of list) {
-  const file = `${MARKS}/${MARK_NAME[engine.typeId] ?? engine.typeId}.svg`;
-  if (!existsSync(file)) {
-    writeFileSync(file, mark(engine));
-    console.log(`wrote ${file}`);
+/** What the site says of one engine of products.json beside what that file says. */
+function readFacts(row) {
+  const id = row.engine;
+  const label = `${row.package}: ${id}`;
+  const tag = `${row.package}@${row.version}`;
+  if (!tags.has(tag)) {
+    throw new Error(`${options.plugins} has no tag ${tag}: run git -C ${options.plugins} fetch --tags origin`);
   }
+  const read = (path) => show(options.plugins, `refs/tags/${tag}`, path);
+  const directory = `providers/${row.package.replace('@libredb/provider-', '')}`;
+  const manifest = JSON.parse(read(`${directory}/libredb-provider.json`));
+  const engine = manifest.engines.find((e) => e.id === id);
+  if (!engine) throw new Error(`${label}: its manifest declares no such engine`);
+  const document = `${directory}/docs/${id}.md`;
+  const text = read(document);
+  const reviewed = review[row.package]?.[id];
+  if (!reviewed) {
+    throw new Error(
+      `${label}: Studio's distribution/bundled-review.json does not hold it, so Studio does not ship it: wait until Studio bundles it, or name the branch that does with --studio-ref`,
+    );
+  }
+  const { grants } = reviewed;
+  if (!grants && (engine.agent || engine.mcp.exposable)) {
+    throw new Error(`${label}: claims agent mode or MCP, and Studio has no reviewed grant for it`);
+  }
+  const { console: calls, objects } = manifest.calls;
+  const monitoring = engine.facets.monitoring ?? {};
+  const notRunAgainst = NOT_RUN.map((said) => said.exec(text)?.[1]).find(Boolean) ?? null;
+  return {
+    typeId: id,
+    document,
+    summary:
+      manifest.engines.length === 1 ? summary(JSON.parse(read(`${directory}/package.json`)).description, label) : null,
+    port: engine.connection.defaults?.port ?? null,
+    readsSql: engine.sqlText.readsSqlText,
+    writeReach: stated(engine.policy.writeReach, 'writeReach', label),
+    cancel: calls.cancel === 'offered',
+    transaction: calls.transaction === 'offered',
+    browse: objects?.tree === 'offered' || objects?.keyScan === 'offered',
+    plan: Boolean(engine.editor.explainFormat),
+    rowEdit: engine.sqlWriting?.forms?.inlineRowEdit === 'offered',
+    panels:
+      manifest.calls.monitoring?.panel === 'offered' ? PANELS.filter((panel) => monitoring[panel] === 'offered') : [],
+    sshTunnel: engine.connection.sshTunnel.offered,
+    agentMode: grants?.agentExecution === true,
+    mcp: grants?.exposable === true ? (grants.statementRead === true ? 'statements' : 'schema') : 'none',
+    notRunAgainst,
+    notMeasured: notMeasured(id, text, notRunAgainst, label),
+  };
 }
+
+const installed = (file) => JSON.parse(readFileSync(`${CATALOG}/${file}`, 'utf8'));
+const engines = readProducts(installed('products.json')).filter((row) => row.kind === 'engine');
+const marks = new Map(engines.map((row) => [markFile(row), `${CATALOG}/logos/${basename(row.logo)}`]));
 
 const output = {
   note: 'Written by scripts/engines-from-manifests.mjs: edit a provider manifest, never this file.',
   sources: {
-    'libredb/libredb-studio-plugins': { commit: main, ...(also.size > 0 && { also: Object.fromEntries(also) }) },
+    '@libredb/provider-catalog': { version: installed('package.json').version },
     'libredb/libredb-studio': { commit: studio },
   },
-  engines: list.map(({ icon: _icon, ...facts }) => facts),
+  engines: engines.map(readFacts),
 };
 const config = await prettier.resolveConfig(OUT);
 writeFileSync(OUT, await prettier.format(JSON.stringify(output), { ...config, parser: 'json' }));
-console.log(`wrote ${OUT}: ${list.length} engines of ${new Set(list.map((e) => e.package)).size} packages`);
+for (const file of readdirSync(MARKS)) if (!marks.has(file)) rmSync(`${MARKS}/${file}`);
+for (const [file, source] of marks) copyFileSync(source, `${MARKS}/${file}`);
+console.log(`wrote ${OUT} and ${marks.size} marks: ${new Set(engines.map((row) => row.package)).size} packages`);

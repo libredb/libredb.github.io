@@ -115,13 +115,19 @@ describe('assets are self-hosted', () => {
     }
   });
 
+  it('sends no list of engines to the browser, whose logo addresses are a CDN’s', () => {
+    for (const file of readdirSync('dist/_astro').filter((f) => f.endsWith('.js'))) {
+      expect(readFileSync(`dist/_astro/${file}`, 'utf8').includes('@libredb/provider-'), file).toBe(false);
+    }
+  });
+
   it('serves a mark from /engines/ for every engine, and nothing extra', () => {
-    const marks = readdirSync('dist/engines').filter((f) => f.endsWith('.svg'));
+    const marks = readdirSync('dist/engines');
     // Derived, not pinned: this broke when LibreDB became the seventeenth engine
     // and the literal here still said sixteen.
     expect(marks.sort()).toEqual(engines.map((e) => e.logo.replace('/engines/', '')).sort());
     for (const img of home.querySelectorAll('.hex img')) {
-      expect(img.getAttribute('src')).toMatch(/^\/engines\/[a-z0-9]+\.svg$/);
+      expect(img.getAttribute('src')).toMatch(/^\/engines\/[a-z0-9]+\.(svg|png|jpg)$/);
     }
   });
 
