@@ -1,6 +1,6 @@
 ---
 import { databases } from '../../data/home';
-import { engines, defaultEngineId, engineReference } from '../../data/engines';
+import { featuredEngines, defaultEngineId } from '../../data/engines';
 ---
 
 <section id="databases" class="db" aria-labelledby="db-title">
@@ -20,7 +20,7 @@ import { engines, defaultEngineId, engineReference } from '../../data/engines';
 
     <div data-rv class="db__grid" role="tablist" aria-label="Supported database engines">
       {
-        engines.map((e) => (
+        featuredEngines.map((e) => (
           <button type="button" class="hex" data-switch-trigger={e.id}>
             <span class="hex__ring">
               <span class="hex__plate">
@@ -35,7 +35,7 @@ import { engines, defaultEngineId, engineReference } from '../../data/engines';
 
     <div class="db__detail">
       {
-        engines.map((e) => (
+        featuredEngines.map((e) => (
           <div class="db__panel" data-switch-panel={e.id} hidden={e.id !== defaultEngineId}>
             <article class="db__card">
               <div class="db__cardhead">
@@ -50,7 +50,7 @@ import { engines, defaultEngineId, engineReference } from '../../data/engines';
                 <dt>TRANSPORT</dt>
                 <dd>{e.tr}</dd>
                 <dt>REFERENCE</dt>
-                <dd>{engineReference(e.id)}</dd>
+                <dd>{e.document}</dd>
               </dl>
             </article>
 
@@ -64,7 +64,10 @@ import { engines, defaultEngineId, engineReference } from '../../data/engines';
       }
     </div>
 
-    <p class="db__foot">{databases.footnote}</p>
+    <p class="db__foot">
+      {databases.footnote}{' '}
+      <a href={databases.allEngines.href}>{databases.allEngines.label}</a>
+    </p>
   </div>
 </section>
 
@@ -281,5 +284,10 @@ import { engines, defaultEngineId, engineReference } from '../../data/engines';
     font: var(--weight-regular) 12.5px / 1.6 var(--font-mono);
     color: var(--text-tertiary);
     max-width: var(--measure-long);
+  }
+  .db__foot a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

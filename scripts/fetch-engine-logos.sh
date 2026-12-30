@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Re-download the twenty fetched engine marks into public/engines/.
+# Re-download the fetched engine marks into public/engines/.
 #
-# Ten more marks in public/engines/ are NOT fetched and this script never touches
-# them: libredb.svg is our own, and eight come from the product's own icon set,
-# libredb-studio/src/components/icons/db-icons.tsx, copied as static SVG:
+# The other marks in public/engines/ are NOT fetched and this script never touches
+# them: libredb.svg is our own, and the rest come from the product's own icon set,
+# which each provider manifest carries and scripts/engines-from-manifests.mjs writes:
 #   - db2, neo4j, milvus, qdrant, influxdb, influxdb3, oxia: marks drawn for
 #     Studio, deliberately not the vendor's logo. The product decided that per
 #     engine (Neo4j's provider doc lists "never Neo4j's logo" as a known
@@ -60,7 +60,6 @@ fetch opensearch    "$SI/opensearch"
 fetch prometheus    "$SI/prometheus"
 fetch kafka         "$SI/apachekafka"
 fetch etcd          "$SI/etcd"
-fetch mariadb       "$SI/mariadb"
 
 echo
-echo "20 marks in $OUT"
+echo "marks in $OUT"

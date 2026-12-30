@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { VENDOR, VENDOR_ADDRESS_FULL } from '../data/company';
-import { engines, externalEngines } from '../data/engines';
+import { connectableCount, engines, externalEngines, relatives } from '../data/engines';
 import { site } from '../lib/site';
 
 /**
@@ -62,6 +62,7 @@ const body = () => {
     .join('\n');
 
   const engineList = engines.map((e) => e.name).join(', ');
+  const relativeList = relatives.map((r) => `${r.product} (through ${r.via})`).join(', ');
 
   return `# ${site.name}
 
@@ -96,9 +97,15 @@ ${links}
 - [Security policy](${site.links.security}): how to report a vulnerability.
 - [RSS](${site.url}/rss.xml): the blog feed.
 
-## Supported engines (${externalEngines.length}, plus the embedded LibreDB store and MariaDB through the MySQL driver)
+## Supported engines (${externalEngines.length}, plus the embedded LibreDB store)
 
 ${engineList}
+
+## Products that connect through the package of another engine (${relatives.length})
+
+${relativeList}
+
+Together, ${connectableCount} connectable products.
 
 ## Licence
 

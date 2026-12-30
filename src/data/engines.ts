@@ -1,26 +1,27 @@
 /**
- * Every engine shown in the hexagon grid and on /databases: the forty-one
- * external engines of libredb-studio's `EXTERNAL_DATABASE_TYPES`
- * (src/lib/db/compatibility.ts), plus LibreDB, the embedded store the product
- * carries, which is flagged `embedded` and is not counted.
+ * Every engine shown on /databases and offered to the homepage grid.
  *
- * Counting rule, from the same file (`connectableProductCount`, #424's claim
- * discipline): a published engine count is the products a user can point the
- * app at, so the embedded store is out of it. Count with `externalEngines`, never
- * with `engines.length`. Each card's copy is transcribed from
- * libredb-studio/docs/providers/<type-id>.md; the transport strings and the
- * "what this engine does not do" lines are the honest-capability claim the
- * design is built around.
+ * What an engine is called, its port, what it writes, what its package does not offer and
+ * the products it was tried with come from `engines.generated.json`, which
+ * `scripts/engines-from-manifests.mjs` writes from the provider packages of
+ * libredb-studio-plugins and, for agent mode and MCP, from Studio's reviewed grants. The
+ * file names the commits it was read at. Three things are written here by hand: the
+ * category, the transport as the package's own document names it, and a description where
+ * a package serves two engines or describes itself too briefly for a card.
  *
- * `logo` points at a self-hosted copy under public/engines/; the prototype
- * hot-linked devicon / simpleicons CDNs (see scripts/fetch-engine-logos.sh).
+ * The words, the same in libredb-studio and libredb-adoption:
+ *   - an engine is a type id a provider package declares;
+ *   - a relative is a product a package was tried with that is not the engine's own name:
+ *     it connects through that engine's package (MariaDB through MySQL's);
+ *   - a connectable product is an engine a user points Studio at, or a relative. LibreDB,
+ *     the embedded store the product carries, is an engine and not a connectable product.
+ *
+ * Count with `externalEngines`, `relatives` and `connectableCount`, never in prose.
  */
+import generated from './engines.generated.json';
+
 export type EngineCategory =
   | 'SQL'
-  | 'Industrial'
-  | 'Network'
-  | 'Platform'
-  | 'Object store'
   | 'Analytics'
   | 'Federated'
   | 'Document'
@@ -30,9 +31,20 @@ export type EngineCategory =
   | 'Vector'
   | 'Search'
   | 'Time-series'
-  | 'Streaming';
+  | 'Streaming'
+  | 'Industrial'
+  | 'Network'
+  | 'Platform'
+  | 'Object store'
+  | 'Office and CRM';
+
+export interface Product {
+  product: string;
+  versions: string[];
+}
 
 export interface Engine {
+  /** the site's id: the type id, except for the two in SITE_ID */
   id: string;
   name: string;
   cat: EngineCategory;
@@ -40,430 +52,311 @@ export interface Engine {
   desc: string;
   /** transport + default port, rendered under TRANSPORT */
   tr: string;
-  /** the capability that is deliberately absent, rendered under "What this engine does not do" */
+  /** what the package does not offer, rendered under "What this engine does not do" */
   not: string;
   /** true only for the store the product carries; it is shown, but never counted as an engine */
   embedded?: true;
-  /**
-   * Set on an engine with no driver of its own: the id of the engine whose driver
-   * it connects through. Shown, but never counted, like the embedded store.
-   */
-  via?: string;
+  /** the products that connect through this engine's package, with the versions each was tried at */
+  relatives: Product[];
+  agentMode: boolean;
+  /** the package was not run against the vendor's own service yet, by its own document */
+  notRun: boolean;
+  /** what an MCP client may do: run statements, read the schema only, or nothing */
+  mcp: 'statements' | 'schema' | 'none';
+  /** the provider document's path in libredb-studio-plugins */
+  document: string;
 }
 
-export const engines: Engine[] = [
-  {
-    id: 'postgresql',
-    name: 'PostgreSQL',
+type Facts = Omit<(typeof generated.engines)[number], 'mcp'> & { mcp: Engine['mcp'] };
+const facts = generated.engines as Facts[];
+
+/** The two ids the site has always used in its URLs (/blog/engine/postgresql) instead of the type id. */
+const SITE_ID: Record<string, string> = { postgres: 'postgresql', mssql: 'sqlserver' };
+
+/** Marks fetched from a vendor-neutral icon set or drawn for Studio; every one is a file of its own. */
+const logo = (id: string) => `/engines/${id}.svg`;
+
+interface Card {
+  cat: EngineCategory;
+  /** as the package's own document names it, without the port */
+  transport: string;
+  desc?: string;
+}
+
+const CARDS: Record<string, Card> = {
+  athena: { cat: 'Analytics', transport: 'Athena API over HTTPS' },
+  bigquery: { cat: 'Analytics', transport: 'BigQuery REST API v2' },
+  cassandra: { cat: 'Wide-column', transport: 'CQL native protocol' },
+  chirpstack: { cat: 'Network', transport: 'gRPC API' },
+  chromadb: { cat: 'Vector', transport: 'HTTP API v2' },
+  clickhouse: { cat: 'Analytics', transport: 'HTTP interface' },
+  consul: { cat: 'Key-value', transport: 'HTTP API' },
+  couchbase: { cat: 'Document', transport: 'Query service and REST API' },
+  couchdb: { cat: 'Document', transport: 'HTTP API' },
+  cubrid: { cat: 'SQL', transport: 'CUBRID broker protocol' },
+  d1: {
     cat: 'SQL',
-    logo: '/engines/postgresql.svg',
-    desc: 'The reference engine — pooled connections, full catalog introspection, visual EXPLAIN, ER diagrams, live health and agent mode.',
-    tr: 'pg pool · 5432',
-    not: 'Nothing held back — every capability in the product ships here, including agent mode.',
+    transport: 'Cloudflare D1 REST API',
+    desc: 'SQL over Cloudflare’s D1 REST API with an API token, several statements in one batch. The API rounds an integer past 2^53, and the answer then carries a warning.',
   },
-  {
-    id: 'mysql',
-    name: 'MySQL',
-    cat: 'SQL',
-    logo: '/engines/mysql.svg',
-    desc: 'Pooled connections with information_schema introspection, EXPLAIN plans, performance_schema-backed monitoring and agent mode under a principal verified to hold nothing past SELECT and SHOW VIEW.',
-    tr: 'mysql2 pool · 3306',
-    not: 'A transaction a script leaves open is not ended when its pooled connection is released, so it holds its row locks until the connection is reused or the pool closes. The one reliable check reads performance_schema, which is off by default on MariaDB.',
-  },
-  {
-    id: 'mariadb',
-    name: 'MariaDB',
-    cat: 'SQL',
-    logo: '/engines/mariadb.svg',
-    via: 'mysql',
-    desc: "Connects through the MySQL driver and was measured against a live server. The overview shows MariaDB's own build string, EXPLAIN FORMAT=JSON plans are drawn as a tree, and agent mode runs under a principal verified to hold nothing past SELECT and SHOW VIEW.",
-    tr: 'mysql2 pool \u00b7 3306',
-    not: 'performance_schema is off by default on MariaDB, so cache hit ratio, queries per second and slow queries stay empty until the server runs with performance_schema=ON.',
-  },
-  {
-    id: 'oracle',
-    name: 'Oracle',
-    cat: 'SQL',
-    logo: '/engines/oracle.svg',
-    desc: 'Pooled connections with introspection through the ALL_* data-dictionary views and monitoring through the V$ views, each read guarded because they need privileges an app user may lack.',
-    tr: 'oracledb pool · 1521',
-    not: "Agent mode is unavailable here. Operate still reads the server's own reporting interface.",
-  },
-  {
-    id: 'sqlserver',
-    name: 'SQL Server',
-    cat: 'SQL',
-    logo: '/engines/sqlserver.svg',
-    desc: 'Pooled connections with sys.* catalog introspection, DMV-backed monitoring and agent mode under a least-privilege read-only profile.',
-    tr: 'mssql pool · 1433',
-    not: "The editor has no Explain action: SQL Server's estimated plan is a session mode that a statement prefix cannot express. Only agent mode reads an estimated plan, to admit a statement and as the plan it reports.",
-  },
-  {
-    id: 'db2',
-    name: 'Db2 LUW',
-    cat: 'SQL',
-    logo: '/engines/db2.svg',
-    desc: 'IBM Db2 for Linux, UNIX and Windows over DRDA, through a Rust driver that needs no IBM client. Schema introspection, server-side paging, inline edits on tables, and RUNSTATS and REORG one table at a time.',
-    tr: 'drda · 50000',
-    not: 'No EXPLAIN, no query cancel and no Studio-side timeout in this version, and most monitoring panels are empty on purpose. Db2 for z/OS and for IBM i are out of scope.',
-  },
-  {
-    id: 'sqlite',
-    name: 'SQLite',
-    cat: 'SQL',
-    logo: '/engines/sqlite.svg',
-    desc: 'The embedded engine — a file, no network. Full editor, ER diagrams, EXPLAIN and agent mode.',
-    tr: 'file · embedded',
-    not: 'There is no server to monitor: health reads file size and pragma statistics only.',
-  },
-  {
-    id: 'libsql',
-    name: 'libSQL',
-    cat: 'SQL',
-    logo: '/engines/libsql.svg',
-    desc: "SQLite's dialect over the network — Turso and self-hosted sqld, spoken natively.",
-    tr: 'hrana · 8080 (443 with TLS)',
-    not: 'Monitoring reads only what SQLite pragmas and dbstat answer over Hrana: no uptime, cache hit ratio, slow queries or sessions, because libSQL publishes none.',
-  },
-  {
-    id: 'duckdb',
-    name: 'DuckDB',
-    cat: 'Analytics',
-    logo: '/engines/duckdb.svg',
-    desc: 'In-process analytics with full EXPLAIN support and agent mode. Admins can query Parquet and CSV files on their own connections; every other role, and any seed a standard user can reach, is confined to the database file.',
-    tr: 'file · embedded',
-    not: 'Single-writer by design: no sessions to list, so health shows storage, not connections.',
-  },
-  {
-    id: 'clickhouse',
-    name: 'ClickHouse',
-    cat: 'Analytics',
-    logo: '/engines/clickhouse.svg',
-    desc: 'HTTP interface with system.* introspection, EXPLAIN plans that show index usage, and query-log monitoring.',
-    tr: 'http · 8123',
-    not: 'No foreign keys exist, so ER diagrams show structure without discovered relations.',
-  },
-  {
-    id: 'druid',
-    name: 'Apache Druid',
-    cat: 'Analytics',
-    logo: '/engines/druid.svg',
-    desc: 'SQL over HTTP with datasource and segment introspection for streaming analytics.',
-    tr: 'http · 8888',
-    not: 'Append-oriented: row editing is disabled rather than offered and then failed.',
-  },
-  {
-    id: 'databend',
-    name: 'Databend',
-    cat: 'Analytics',
-    logo: '/engines/databend.svg',
-    desc: 'Self-hosted Databend and Databend Cloud warehouses over its own HTTP query API, with no driver. Catalogs, databases, tables, views and dynamic tables in the tree, EXPLAIN on a SELECT, and monitoring from system tables.',
-    tr: 'http · 8000',
-    not: 'No inline row or object edit: Databend declares no keys, so a row has no identity to update. Transactions are not exposed, and EXPLAIN ANALYZE is never sent.',
-  },
-  {
-    id: 'trino',
-    name: 'Trino',
-    cat: 'Federated',
-    logo: '/engines/trino.svg',
-    desc: 'Federated SQL — one query across the catalogs you already have, from object storage to RDBMS.',
-    tr: 'http · 8080',
-    not: 'Trino queries catalogs; it does not manage a lakehouse. Writes depend on the underlying connector.',
-  },
-  {
-    id: 'mongodb',
-    name: 'MongoDB',
-    cat: 'Document',
-    logo: '/engines/mongodb.svg',
-    desc: 'Document browsing, aggregation pipelines, index introspection and agent mode over the native driver, bounded by a user proven read-only at open.',
-    tr: 'driver · 27017',
-    not: 'No SQL translation layer is faked — queries here are MongoDB queries.',
-  },
-  {
-    id: 'couchbase',
-    name: 'Couchbase',
-    cat: 'Document',
-    logo: '/engines/couchbase.svg',
-    desc: 'SQL++ queries with bucket, scope and collection introspection over the documented REST surfaces.',
-    tr: 'http · 8091',
-    not: 'No agent execution: agent mode sends statements only on PostgreSQL, MySQL (and MariaDB), SQLite, DuckDB, SQL Server, MongoDB and Kubernetes. Plan mode and Operate still open here.',
-  },
-  {
-    id: 'redis',
-    name: 'Redis',
-    cat: 'Key-value',
-    logo: '/engines/redis.svg',
-    desc: 'Key browsing by pattern, type-aware value views and INFO-backed live monitoring.',
-    tr: 'resp · 6379',
-    not: 'No SQL, and none is pretended — the editor speaks commands here.',
-  },
-  {
-    id: 'etcd',
-    name: 'etcd',
-    cat: 'Key-value',
-    logo: '/engines/etcd.svg',
-    desc: "Reads and writes a cluster through a subset of the etcdctl command line, with keys grouped by prefix and an admin's compaction, defragmentation and alarm disarm. Kubernetes-aware.",
-    tr: 'grpc · 2379',
-    not: "Writes under Kubernetes' own prefixes are refused before anything is sent, and Kubernetes secrets, protobuf and encrypted values are withheld on every surface. No agent execution and no MCP.",
-  },
-  {
-    id: 'oxia',
-    name: 'Oxia',
-    cat: 'Key-value',
-    logo: '/engines/oxia.svg',
-    desc: 'Key lookups, lists and range scans over an Oxia namespace, written as oxia client commands, with its shards in the tree and every key in the Keys panel.',
-    tr: 'grpc · 6648',
-    not: "Read-only whatever the toggle says: Oxia has no authorization and usually holds Pulsar's metadata, so writes, watches and sessions wait for a design of their own.",
-  },
-  {
-    id: 'libredb',
-    name: 'LibreDB',
-    cat: 'Key-value',
-    logo: '/engines/libredb.svg',
-    desc: 'The embedded ordered key-value store — a file, no server and no wire protocol. Mapped onto the interface by convention rather than by emulating SQL.',
-    embedded: true,
-    tr: 'file · embedded',
-    not: 'No sessions and no index objects exist, so those two panels are absent with their reason rather than answered empty. Maintenance operations are refused, not faked.',
-  },
-  {
-    id: 'cassandra',
-    name: 'Cassandra',
-    cat: 'Wide-column',
-    logo: '/engines/cassandra.svg',
-    desc: 'CQL editor with keyspace, table and type introspection for wide-column data.',
-    tr: 'cql · 9042',
-    not: 'No joins and no EXPLAIN — the grid respects partition-key query rules instead of hiding them.',
-  },
-  {
-    id: 'neo4j',
-    name: 'Neo4j',
-    cat: 'Graph',
-    logo: '/engines/neo4j.svg',
-    desc: 'Cypher over Bolt, with node labels, relationship types, indexes and constraints in the tree, and a Graph tab that draws the nodes and relationships a result returns.',
-    tr: 'bolt · 7687',
-    not: "Read-only by construction: a read policy, the server's own classification and a READ session stand between a statement and a write. No EXPLAIN or PROFILE, no APOC and no LOAD CSV.",
-  },
-  {
-    id: 'milvus',
-    name: 'Milvus',
-    cat: 'Vector',
-    logo: '/engines/milvus.svg',
-    desc: "Collections, exact counts, queries and vector searches over the gRPC API, typed as Milvus's own REST requests, with integers above 2^53 kept exact.",
-    tr: 'grpc · 19530',
-    not: "Reads only — an admin's Load and Release are the one state change, and a collection is never loaded implicitly. Server-side functions, model rankers and calls to an embedding provider are refused.",
-  },
-  {
-    id: 'qdrant',
-    name: 'Qdrant',
-    cat: 'Vector',
-    logo: '/engines/qdrant.svg',
-    desc: "Collections, point reads, scrolls, counts, facets and queries over dense, sparse and multivector data, written as Qdrant's own REST requests.",
-    tr: 'http · 6333',
-    not: 'Writes nothing — every request is one of seventeen reads — and refuses every server-side inference input except the local BM25 model.',
-  },
-  {
-    id: 'elasticsearch',
-    name: 'Elasticsearch',
+  databend: { cat: 'Analytics', transport: 'HTTP query API' },
+  databricks: { cat: 'Analytics', transport: 'SQL Statement Execution API' },
+  db2: { cat: 'SQL', transport: 'db2-node driver' },
+  dremio: { cat: 'Federated', transport: 'REST API' },
+  druid: { cat: 'Analytics', transport: 'SQL over HTTP' },
+  duckdb: { cat: 'Analytics', transport: 'File on the Studio server' },
+  dynamodb: { cat: 'Key-value', transport: 'DynamoDB API over HTTPS' },
+  elasticsearch: {
     cat: 'Search',
-    logo: '/engines/elasticsearch.svg',
-    desc: 'Elasticsearch SQL over indices, with mapping introspection and cluster health.',
-    tr: 'http · 9200',
-    not: 'Query-and-browse: no row editing and no EXPLAIN, and indices declare no foreign keys, so the ER diagram draws no relations.',
+    transport: 'SQL over HTTP',
+    desc: 'Elasticsearch SQL over the cluster’s SQL endpoint, not the JSON query DSL or ES|QL: indices, aliases, data streams, ingest pipelines and index templates in the tree, and the agent’s reads under the endpoint’s own refusal of every write.',
   },
-  {
-    id: 'opensearch',
-    name: 'OpenSearch',
+  opensearch: {
     cat: 'Search',
-    logo: '/engines/opensearch.svg',
-    desc: 'The same query-and-browse surface as Elasticsearch, against OpenSearch clusters.',
-    tr: 'http · 9200',
-    not: 'Query-and-browse: no row editing, no EXPLAIN and no foreign keys. DELETE is in the plugin grammar but off by default, and every other write is refused.',
+    transport: 'SQL over HTTP',
+    desc: 'OpenSearch SQL over the SQL plugin’s endpoint, not the JSON query DSL or PPL: indices, aliases, data streams, ingest pipelines and index templates in the tree, and the agent’s reads under the endpoint’s own refusal of every write.',
   },
-  {
-    id: 'prometheus',
-    name: 'Prometheus',
-    cat: 'Time-series',
-    logo: '/engines/prometheus.svg',
-    desc: 'PromQL over the HTTP API, with the metric, rule and target browser beside it.',
-    tr: 'http \u00b7 9090',
-    not: 'Read-only: Studio calls the read APIs only, so there is nothing to write back.',
+  etcd: {
+    cat: 'Key-value',
+    transport: 'gRPC API v3',
+    desc: 'A subset of the etcdctl commands over the v3 gRPC API, through a closed list of calls and a write policy that refuses every write while read-only holds: key prefixes, keys, members, leases, users and roles in the tree, a guarded value edit, maintenance, and the agent’s closed table of metadata reads.',
   },
-  {
-    id: 'influxdb',
-    name: 'InfluxDB (InfluxQL)',
-    cat: 'Time-series',
-    logo: '/engines/influxdb.svg',
-    desc: 'InfluxQL over the v1 query API on InfluxDB 1.x, 2.x and 3, with databases, measurements, tag keys and field keys in the tree.',
-    tr: 'http \u00b7 8086',
-    not: 'Read-only whatever the toggle says, and no Flux: Flux is a server-side language, and on a read-only token it still made the server issue HTTP requests, so no read-only Flux policy can be sound.',
+  exasol: { cat: 'Analytics', transport: 'WebSocket protocol' },
+  firebird: {
+    cat: 'SQL',
+    transport: 'Firebird wire protocol',
+    desc: 'Firebird SQL over the node-firebird driver: tables, views, procedures, functions, triggers and sequences in the tree, exact numerics read as text, and transactions held across statements.',
   },
-  {
-    id: 'influxdb3',
-    name: 'InfluxDB 3 (SQL)',
-    cat: 'Time-series',
-    logo: '/engines/influxdb3.svg',
-    desc: 'InfluxDB 3 in SQL over /api/v3/query_sql, the DataFusion dialect its server runs: the tables of one database, their columns and their newest rows.',
-    tr: 'http \u00b7 8181',
-    not: 'Read-only, with no maintenance. Cloud Serverless and Cloud Dedicated serve SQL only over Arrow Flight, which Studio does not use; reach them with the InfluxQL type.',
-  },
-  {
-    id: 'kafka',
-    name: 'Apache Kafka',
-    cat: 'Streaming',
-    logo: '/engines/kafka.svg',
-    desc: 'Topic, group and broker browser that reads by offset or by time.',
-    tr: 'kafka \u00b7 9092',
-    not: 'Read-only: it reads records, it does not produce them.',
-  },
-  {
-    id: 'bigquery',
-    name: 'BigQuery',
+  firestore: { cat: 'Document', transport: 'Firestore REST API v1' },
+  gnmi: { cat: 'Network', transport: 'gNMI over gRPC' },
+  googlesheets: { cat: 'Office and CRM', transport: 'Google Sheets API v4' },
+  greptimedb: { cat: 'Time-series', transport: 'HTTP interface' },
+  harper: { cat: 'SQL', transport: 'Operations API over HTTP' },
+  hbase: { cat: 'Wide-column', transport: 'HBase REST server' },
+  hive: {
     cat: 'Analytics',
-    logo: '/engines/bigquery.svg',
-    desc: 'GoogleSQL over the REST API v2 with no Google SDK: datasets with their tables and views, a free dry-run Explain, and the bytes a statement will process shown before it runs.',
-    tr: 'REST API v2 \u00b7 https',
-    not: 'No Google SDK is used, so anything the REST API does not expose is not there.',
+    transport: 'HiveServer2 Thrift',
+    desc: 'Any Hive statement over HiveServer2’s Thrift service, by TCP or HTTP: databases with their tables, views and functions in the tree, SHOW CREATE as their source, and the plan of a query with a plain EXPLAIN. Apache Kyuubi connects the same way.',
   },
-  {
-    id: 'snowflake',
-    name: 'Snowflake',
+  impala: {
     cat: 'Analytics',
-    logo: '/engines/snowflake.svg',
-    desc: 'The SQL API v2 with Studio\u2019s own client and no Snowflake driver: every statement is one asynchronous request, signed with a key-pair JWT or a programmatic access token.',
-    tr: 'SQL API v2 \u00b7 https',
-    not: 'No driver and no bound parameters, and a transaction lives only inside one EXECUTE IMMEDIATE block.',
+    transport: 'HiveServer2 Thrift',
+    desc: 'Any Impala statement over its HiveServer2 Thrift service, by TCP or HTTP: databases with their tables, views and functions in the tree, SHOW CREATE as their source, and the plan of a query as the rows Impala answers.',
   },
-  {
-    id: 'spark',
-    name: 'Apache Spark',
+  ignite: { cat: 'SQL', transport: 'Thin client protocol' },
+  influxdb: {
+    cat: 'Time-series',
+    transport: 'HTTP query API v1',
+    desc: 'InfluxQL over the v1 query API of InfluxDB 1.x, 2.x and 3, one read a statement: databases and their measurements with tag keys and field keys in the tree. Flux is refused.',
+  },
+  influxdb3: {
+    cat: 'Time-series',
+    transport: 'HTTP query API v3',
+    desc: 'SQL over InfluxDB 3’s query_sql API, one read a statement: the tables of the session’s database with their time, tag and field columns in the tree.',
+  },
+  iotdb: {
+    cat: 'Time-series',
+    transport: 'IoTDB native protocol',
+    desc: 'The tree model of Apache IoTDB over its native protocol: devices with their series in the tree, rows that come as they are read, running statements and storage as panels, and a stop that ends the statement on the server.',
+  },
+  iotdbtable: {
+    cat: 'Time-series',
+    transport: 'IoTDB native protocol',
+    desc: 'The table model of Apache IoTDB, which servers of the 2.x line have, over the native protocol: tables with their columns in the tree, running statements and storage as panels, and a stop that ends the statement on the server.',
+  },
+  iris: { cat: 'SQL', transport: 'Web server API over HTTPS' },
+  kafka: { cat: 'Streaming', transport: 'Kafka protocol' },
+  kubernetes: { cat: 'Platform', transport: 'Kubernetes API over HTTPS' },
+  libredb: { cat: 'Key-value', transport: 'File on the Studio server' },
+  libsql: { cat: 'SQL', transport: 'Hrana over HTTP' },
+  manticore: { cat: 'Search', transport: 'SQL over HTTP' },
+  meilisearch: { cat: 'Search', transport: 'HTTP API' },
+  milvus: { cat: 'Vector', transport: 'gRPC API' },
+  modbus: { cat: 'Industrial', transport: 'Modbus TCP' },
+  mongodb: { cat: 'Document', transport: 'MongoDB driver' },
+  mqtt: { cat: 'Streaming', transport: 'MQTT 5.0' },
+  msaccess: { cat: 'Office and CRM', transport: 'File on the Studio server' },
+  mssql: { cat: 'SQL', transport: 'TDS, mssql driver' },
+  mtconnect: { cat: 'Industrial', transport: 'HTTP GET' },
+  mysql: { cat: 'SQL', transport: 'MySQL protocol, mysql2 driver' },
+  nats: { cat: 'Streaming', transport: 'NATS protocol, JetStream API' },
+  neo4j: { cat: 'Graph', transport: 'Bolt' },
+  netconf: { cat: 'Network', transport: 'NETCONF over SSH' },
+  opcua: {
+    cat: 'Industrial',
+    transport: 'OPC UA over opc.tcp',
+    desc: 'The address space of one OPC UA server, walked level by level in the Keys panel, over a client of eight read services. A connection signs and encrypts unless it says otherwise.',
+  },
+  oracle: { cat: 'SQL', transport: 'node-oracledb, Thin mode' },
+  oxia: { cat: 'Key-value', transport: 'gRPC client API' },
+  postgres: { cat: 'SQL', transport: 'PostgreSQL protocol, pg driver' },
+  prometheus: { cat: 'Time-series', transport: 'Prometheus HTTP API' },
+  pulsar: { cat: 'Streaming', transport: 'Admin REST API' },
+  qdrant: { cat: 'Vector', transport: 'REST API' },
+  questdb: { cat: 'Time-series', transport: 'HTTP interface' },
+  rabbitmq: { cat: 'Streaming', transport: 'Management HTTP API and AMQP 0-9-1' },
+  redis: { cat: 'Key-value', transport: 'Redis protocol, ioredis driver' },
+  redshift: {
+    cat: 'Analytics',
+    transport: 'Redshift wire protocol',
+    desc: 'SQL over the server’s own wire protocol, for provisioned clusters and Redshift Serverless.',
+  },
+  rqlite: { cat: 'SQL', transport: 'HTTP API' },
+  s3: { cat: 'Object store', transport: 'S3 REST API' },
+  salesforce: { cat: 'Office and CRM', transport: 'Salesforce REST API' },
+  saphana: { cat: 'SQL', transport: 'SAP HANA SQL protocol' },
+  snmp: { cat: 'Network', transport: 'SNMPv2c over UDP' },
+  snowflake: { cat: 'Analytics', transport: 'Snowflake SQL API v2' },
+  solr: { cat: 'Search', transport: 'HTTP API' },
+  spanner: {
+    cat: 'SQL',
+    transport: 'Spanner API over gRPC',
+    desc: 'GoogleSQL databases over Spanner’s own gRPC API: reads in read-only transactions, writes that are committed once, and the schema with its DDL.',
+  },
+  spannerpg: {
+    cat: 'SQL',
+    transport: 'Spanner API over gRPC',
+    desc: 'Spanner databases of the PostgreSQL dialect, over Spanner’s own gRPC API and not the PostgreSQL protocol: reads in read-only transactions, writes that are committed once, and the schema with its DDL.',
+  },
+  spark: { cat: 'Federated', transport: 'Spark Connect over gRPC' },
+  sparkplug: { cat: 'Industrial', transport: 'Sparkplug B over MQTT 5.0' },
+  sqlite: { cat: 'SQL', transport: 'File on the Studio server' },
+  surrealdb: { cat: 'Document', transport: 'gRPC service' },
+  tdengine: { cat: 'Time-series', transport: 'WebSocket of taosAdapter' },
+  thethingsstack: { cat: 'Network', transport: 'HTTP API' },
+  timeplus: { cat: 'Analytics', transport: 'HTTP interface' },
+  trino: {
     cat: 'Federated',
-    logo: '/engines/spark.svg',
-    desc: 'Spark Connect over gRPC: catalogs, databases and tables in the browser, and Spark SQL in the editor.',
-    tr: 'Spark Connect gRPC \u00b7 15002',
-    not: 'A session a server cannot release is remembered by its id rather than silently reused.',
+    transport: 'Client REST protocol',
+    desc: 'One query across the catalogs a Trino coordinator has: catalogs, schemas, tables and views in the tree, the source of an object, the edit of a function, plans, and the agent’s reads in a read-only transaction.',
   },
-  {
-    id: 'firestore',
-    name: 'Firestore',
-    cat: 'Document',
-    logo: '/engines/firestore.svg',
-    desc: 'Read-only access to a database in Native mode over the Firestore REST API v1, with no Google SDK: collections, documents and their fields.',
-    tr: 'REST API v1 \u00b7 https',
-    not: 'Read-only: it reads documents, it never writes one.',
+  presto: {
+    cat: 'Federated',
+    transport: 'Client REST protocol',
+    desc: 'One query across the catalogs a Presto coordinator has: catalogs, schemas, tables and views in the tree, the edit of a view where the server prints whose rights it runs with, and the plan of a statement.',
   },
-  {
-    id: 'rabbitmq',
-    name: 'RabbitMQ',
-    cat: 'Streaming',
-    logo: '/engines/rabbitmq.svg',
-    desc: 'Read-only: the management HTTP API for the tree, the details and the health panel, and an AMQP 0-9-1 client of Studio\u2019s own for stream messages.',
-    tr: 'management HTTP API \u00b7 15672',
-    not: 'The AMQP client can encode no publish, take or delete, so a write cannot be expressed.',
-  },
-  {
-    id: 'mqtt',
-    name: 'MQTT',
-    cat: 'Streaming',
-    logo: '/engines/mqtt.svg',
-    desc: 'Read-only access to a broker\u2019s topic tree over MQTT 5.0: one discovery subscription collects what the broker delivers until a budget ends the read.',
-    tr: 'MQTT 5.0 \u00b7 1883',
-    not: 'The encoder has no PUBLISH, and shared subscriptions are refused because they would take a device\u2019s messages.',
-  },
-  {
-    id: 'sparkplug',
-    name: 'Sparkplug B',
-    cat: 'Industrial',
-    logo: '/engines/sparkplug.svg',
-    desc: 'One MQTT broker read through the Eclipse Sparkplug B 3.0.0 topic namespace: groups, edge nodes and devices with their metrics.',
-    tr: 'MQTT \u00b7 Sparkplug B 3.0.0 namespace',
-    not: 'Read-only is an absence of code here, not a setting that could be turned off.',
-  },
-  {
-    id: 'opcua',
-    name: 'OPC UA',
-    cat: 'Industrial',
-    logo: '/engines/opcua.svg',
-    desc: 'The address space of one OPC UA server as a browsable tree, with node attributes and current values.',
-    tr: 'OPC UA TCP \u00b7 4840',
-    not: 'Read-only by construction rather than by configuration: no write service is wired up.',
-  },
-  {
-    id: 'modbus',
-    name: 'Modbus',
-    cat: 'Industrial',
-    logo: '/engines/modbus.svg',
-    desc: 'Modbus TCP, read-only: a device, or a gateway in front of serial devices, read over a raw socket by a client this project owns.',
-    tr: 'Modbus TCP \u00b7 502',
-    not: 'No write function code is implemented, so a coil or a register cannot be set.',
-  },
-  {
-    id: 'mtconnect',
-    name: 'MTConnect',
-    cat: 'Industrial',
-    logo: '/engines/mtconnect.svg',
-    desc: 'One MTConnect agent read over HTTP: devices, their components and the data items they publish.',
-    tr: 'HTTP \u00b7 5000',
-    not: 'Read only: the agent\u2019s own documents are the whole surface, and nothing is posted back.',
-  },
-  {
-    id: 'netconf',
-    name: 'NETCONF',
-    cat: 'Network',
-    logo: '/engines/netconf.svg',
-    desc: 'One network device read over NETCONF on SSH: the running configuration and state data as a browsable tree.',
-    tr: 'NETCONF over SSH \u00b7 830',
-    not: 'Phase one is read only: no edit-config is sent, so a device cannot be changed.',
-  },
-  {
-    id: 'snmp',
-    name: 'SNMP',
-    cat: 'Network',
-    logo: '/engines/snmp.svg',
-    desc: 'A read-only view of SNMP agents, speaking SNMPv2c over UDP, with the MIB walk presented as a tree.',
-    tr: 'SNMPv2c over UDP \u00b7 161',
-    not: 'It writes nothing, ever: no command sends a Set, and the valve refuses one before the socket.',
-  },
-  {
-    id: 'kubernetes',
-    name: 'Kubernetes',
-    cat: 'Platform',
-    logo: '/engines/kubernetes.svg',
-    desc: 'A read-only browser and a kubectl-subset console for one cluster, over the API server\u2019s REST API and with no driver. Agent mode runs every workflow as kubectl reads.',
-    tr: 'API server REST \u00b7 6443',
-    not: 'Read-only whatever the connection says: no request it can send changes the cluster. No MCP.',
-  },
-  {
-    id: 's3',
-    name: 'S3-compatible object storage',
-    cat: 'Object store',
-    logo: '/engines/s3.svg',
-    desc: 'Buckets, folders and objects with their metadata and a capped preview of text, JSON, CSV or Parquet. Verified on MinIO, Silo, Garage and RustFS, and not on AWS S3 or any hosted service.',
-    tr: 'S3 REST API \u00b7 9000',
-    not: 'Read-only by construction: Studio sends only GET and HEAD requests.',
-  },
+  weaviate: { cat: 'Vector', transport: 'REST API and GraphQL' },
+  zookeeper: { cat: 'Key-value', transport: 'ZooKeeper client protocol' },
+};
+
+const PANEL_NAMES: [panel: string, name: string][] = [
+  ['slowQueries', 'slow queries'],
+  ['activeSessions', 'sessions'],
+  ['tables', 'tables'],
+  ['indexes', 'indexes'],
+  ['storage', 'storage'],
 ];
 
-/**
- * The engines a user points Studio at: every entry but the embedded store and the
- * engines that connect through another engine's driver. This is the published count.
- */
-export const externalEngines: Engine[] = engines.filter((e) => !e.embedded && !e.via);
+const list = (names: string[], last: string) =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`;
+
+/** What the package does not offer, one sentence a fact, the ones that decide a choice first. */
+function limits(e: Facts): string {
+  const said: string[] = [];
+  if (e.notRunAgainst) {
+    said.push(`Not run against ${e.notRunAgainst}${e.notRunAgainst === e.name ? ' itself' : ''} yet.`);
+  }
+  if (e.writeReach === 'none') said.push('Read-only: the package has no code that writes.');
+  if (!e.browse) said.push('No object tree.');
+  if (!e.cancel) said.push('The editor cannot cancel a running statement.');
+  if (e.readsSql && !e.plan) said.push('No plan view.');
+  if (e.readsSql && e.writeReach !== 'none') {
+    if (!e.rowEdit) said.push('No row editing in the grid.');
+    if (!e.transaction) said.push('No transaction held open across statements.');
+  }
+  const missing = PANEL_NAMES.filter(([panel]) => !e.panels.includes(panel)).map(([, name]) => name);
+  if (e.panels.length === 0) said.push('No monitoring panels.');
+  else if (missing.length === PANEL_NAMES.length) said.push('Monitoring is an overview only.');
+  else if (missing.length > 0) said.push(`No monitoring panel for ${list(missing, 'or')}.`);
+  if (!e.agentMode && e.mcp === 'none') said.push('No agent mode and no MCP.');
+  else if (!e.agentMode) said.push('No agent mode; an MCP client reads the schema only.');
+  else if (e.mcp === 'none') said.push('Not offered to MCP clients.');
+  else if (e.mcp === 'schema') said.push('An MCP client reads the schema only.');
+  if (!e.sshTunnel && e.port !== null) said.push('No SSH tunnel.');
+  return said.join(' ') || 'Every capability this page checks for is offered here.';
+}
+
+/** The homepage grid, most widely used first. Every list starts with these; the rest follow by name. */
+const FEATURED = [
+  'postgresql',
+  'mysql',
+  'oracle',
+  'sqlserver',
+  'sqlite',
+  'mongodb',
+  'redis',
+  'elasticsearch',
+  'snowflake',
+  'bigquery',
+  'cassandra',
+  'clickhouse',
+  'kafka',
+  'spark',
+  'duckdb',
+  'opensearch',
+  'prometheus',
+  'etcd',
+  'couchbase',
+  'neo4j',
+  'influxdb',
+  'trino',
+  'kubernetes',
+  's3',
+];
+
+/** Its place in FEATURED, or after all of them. */
+const rank = (id: string) => (FEATURED.includes(id) ? FEATURED.indexOf(id) : FEATURED.length);
+
+const cards: Engine[] = facts.map((e) => {
+  const card = CARDS[e.typeId];
+  if (!card) throw new Error(`${e.typeId} has no card: add its category and transport to CARDS`);
+  const desc = card.desc ?? e.summary;
+  if (!desc) throw new Error(`${e.typeId} shares its package's description with another engine: write one in CARDS`);
+  const id = SITE_ID[e.typeId] ?? e.typeId;
+  return {
+    id,
+    name: e.name,
+    cat: card.cat,
+    logo: logo(id),
+    desc,
+    tr: e.port === null ? card.transport : `${card.transport} · ${e.port}`,
+    not: limits(e),
+    ...(e.location === 'embedded' && { embedded: true as const }),
+    relatives: e.products.filter((p) => p.product !== e.name),
+    agentMode: e.agentMode,
+    notRun: e.notRunAgainst !== null,
+    mcp: e.mcp,
+    document: e.document,
+  };
+});
+
+export const engines: Engine[] = cards.sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, 'en'));
+
+/** The engines a user points Studio at: every engine but the embedded store. */
+export const externalEngines: Engine[] = engines.filter((e) => !e.embedded);
+
+/** Every product that connects through the package of an engine with another name. */
+export const relatives: (Product & { via: string })[] = engines.flatMap((e) =>
+  e.relatives.map((r) => ({ ...r, via: e.name })),
+);
+
+/** The products a user can point Studio at: the external engines and their relatives. */
+export const connectableCount = externalEngines.length + relatives.length;
+
+/** The engines Studio lets an agent run send statements to, by its reviewed grants. */
+export const agentEngines: Engine[] = engines.filter((e) => e.agentMode);
+
+/** The engines an MCP client can run statements on, by the same grants. */
+export const mcpStatementEngines: Engine[] = engines.filter((e) => e.mcp === 'statements');
+
+export const featuredEngines: Engine[] = FEATURED.map((id) => {
+  const engine = engines.find((e) => e.id === id);
+  if (!engine) throw new Error(`${id} is on the homepage and no package declares it`);
+  return engine;
+});
 
 export const defaultEngineId = 'postgresql';
 
-/**
- * The provider docs are named by the provider's canonical **type-id**, not by
- * the product name (docs/providers/README.md § Conventions). Two of our ids are
- * the product name instead, so they need mapping — without it the REFERENCE line
- * pointed at docs/providers/postgresql.md and sqlserver.md, neither of which
- * exists. MariaDB has no type-id at all: the MySQL provider serves it, and its
- * doc is that provider's (docs/providers/mysql.md § 1.1). Every other id already
- * is the type-id.
- */
-const TYPE_ID: Record<string, string> = {
-  postgresql: 'postgres',
-  sqlserver: 'mssql',
-  mariadb: 'mysql',
-};
-
-export const engineReference = (id: string) => `docs/providers/${TYPE_ID[id] ?? id}.md`;
+/** Where the provider documents live, for the link on each card. */
+export const engineDocument = (e: Engine) =>
+  `https://github.com/libredb/libredb-studio-plugins/blob/main/${e.document}`;
