@@ -50,6 +50,29 @@ const also = new Map([...options.also].map(([name, ref]) => [name, commit(option
 const studio = commit(options.studio, options['studio-ref']);
 const review = JSON.parse(show(options.studio, studio, 'distribution/bundled-review.json'));
 
+/** A field the site cannot do without: left out of the file, it would change a count or a limit in silence. */
+function stated(value, field, label) {
+  if (typeof value !== 'string' || value === '') throw new Error(`${label}: its manifest states no ${field}`);
+  return value;
+}
+
+function plainName(name, label) {
+  if (/[<>]/.test(name)) throw new Error(`${label}: the name ${name} holds markup`);
+  return name;
+}
+
+/** Ends the run where two engines state one product, which every count would then hold twice. */
+function eachProductOnce(engines) {
+  const owner = new Map();
+  for (const engine of engines) {
+    for (const name of new Set([engine.name, ...engine.products.map((p) => p.product)])) {
+      if (owner.has(name)) throw new Error(`${name} is stated by ${owner.get(name)} and by ${engine.package}`);
+      owner.set(name, engine.package);
+    }
+  }
+  return engines;
+}
+
 /** "The Oracle Database provider of LibreDB Studio: SQL and ..." -> "SQL and ..." */
 function summary(description, label) {
   const text = /^.*? provider of LibreDB Studio[^:]*: (.+)$/s.exec(description)?.[1] ?? null;
@@ -152,7 +175,7 @@ const MARK_NAME = { postgres: 'postgresql', mssql: 'sqlserver' };
  */
 function readEngines() {
   const names = [...new Set([...directories(main), ...also.keys()])].sort();
-  return names.flatMap(readPackage);
+  return eachProductOnce(names.flatMap(readPackage));
 }
 
 function readPackage(name) {
@@ -172,18 +195,21 @@ function readPackage(name) {
     const monitoring = engine.facets.monitoring ?? {};
     const rows = manifest.compatibility.filter((row) => row.engine === engine.id);
     const products = new Map();
-    for (const row of rows) products.set(row.product, [...(products.get(row.product) ?? []), ...versions(row)]);
+    for (const row of rows) {
+      const product = plainName(stated(row.product, 'product', label), label);
+      products.set(product, [...(products.get(product) ?? []), ...versions(row)]);
+    }
     const notRunAgainst = NOT_RUN.map((said) => said.exec(text)?.[1]).find(Boolean) ?? null;
     return {
       typeId: engine.id,
-      name: engine.displayName,
+      name: plainName(stated(engine.displayName, 'displayName', label), label),
       package: pkg.name,
       document,
       summary: manifest.engines.length === 1 ? summary(pkg.description, label) : null,
-      location: engine.location,
+      location: stated(engine.location, 'location', label),
       port: engine.connection.defaults?.port ?? null,
       readsSql: engine.sqlText.readsSqlText,
-      writeReach: engine.policy.writeReach,
+      writeReach: stated(engine.policy.writeReach, 'writeReach', label),
       cancel: calls.cancel === 'offered',
       transaction: calls.transaction === 'offered',
       browse: objects?.tree === 'offered' || objects?.keyScan === 'offered',
