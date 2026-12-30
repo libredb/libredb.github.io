@@ -1,3 +1,5 @@
+import { externalEngines } from './engines';
+
 /**
  * How LibreDB Studio compares.
  *
@@ -98,7 +100,7 @@ export const consequences: Consequence[] = [
   {
     question: 'Working across several engines at once',
     desktop: 'Depends on the tool; often several tools.',
-    beside: 'Forty-one engines behind one tab and one grid.',
+    beside: `${externalEngines.length} engines behind one tab and one grid.`,
   },
 ];
 

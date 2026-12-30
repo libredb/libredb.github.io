@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { engines, externalEngines } from '../src/data/engines';
+import { connectableCount, engines, externalEngines, relatives } from '../src/data/engines';
 import { channels } from '../src/data/deploy-channels';
 import { pageRoutes } from '../src/pages/llms.txt';
 import site from '../site.config.json' with { type: 'json' };
@@ -16,53 +16,6 @@ import site from '../site.config.json' with { type: 'json' };
  */
 const llms = () => readFileSync('dist/llms.txt', 'utf8');
 const full = () => readFileSync('dist/llms-full.txt', 'utf8');
-
-/** Written-out numbers the site uses in prose, up to what it plausibly needs. */
-const WORDS = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-  'seventeen',
-  'eighteen',
-  'nineteen',
-  'twenty',
-  'twenty-one',
-  'twenty-two',
-  'twenty-three',
-  'twenty-four',
-  'twenty-five',
-  'twenty-six',
-  'twenty-seven',
-  'twenty-eight',
-  'twenty-nine',
-  'thirty',
-  'thirty-one',
-  'thirty-two',
-  'thirty-three',
-  'thirty-four',
-  'thirty-five',
-  'thirty-six',
-  'thirty-seven',
-  'thirty-eight',
-  'thirty-nine',
-  'forty',
-  'forty-one',
-  'forty-two',
-];
 
 describe('llms.txt', () => {
   it('describes every page it lists', () => {
@@ -85,9 +38,9 @@ describe('llms.txt', () => {
   });
 
   it('counts the engines the engine list actually holds', () => {
-    expect(full()).toContain(
-      `## Supported engines (${externalEngines.length}, plus the embedded LibreDB store and MariaDB through the MySQL driver)`,
-    );
+    expect(full()).toContain(`## Supported engines (${externalEngines.length}, plus the embedded LibreDB store)`);
+    expect(full()).toContain(`Together with the engines above, ${connectableCount} connectable products.`);
+    for (const r of relatives) expect(full(), `${r.product} is missing`).toContain(`- ${r.product} `);
     for (const e of engines) {
       expect(full(), `${e.name} is missing from llms-full.txt`).toContain(e.name);
     }
@@ -97,15 +50,10 @@ describe('llms.txt', () => {
     expect(full()).toContain(`## Deployment (${channels.length} live channels)`);
   });
 
-  it('spells the engine count the same way everywhere it is written out', () => {
-    // site.config.json's description said "twelve more engines" while the
-    // homepage said "thirteen more" and the data held seventeen. That one line
-    // is the meta description of every page and the first paragraph of
-    // llms.txt, so it was the most-read wrong sentence on the site.
-    const named = (site.description.match(/\b(PostgreSQL|MySQL|MongoDB|Redis)\b/g) ?? []).length;
-    const more = WORDS.indexOf(site.description.match(/and ([\w-]+) more engines/)?.[1] ?? '');
-    expect(more, 'the description no longer says "and <n> more engines"').toBeGreaterThan(-1);
-    expect(named + more, 'site.description undercounts or overcounts the engines').toBe(externalEngines.length);
+  it('states no engine count in the site description', () => {
+    // site.config.json is plain JSON, so a count there cannot be computed. It once
+    // said "twelve more engines" while the data held seventeen, on every page.
+    expect(site.description).not.toMatch(/\b(\d+|[a-z]+(teen|ty)(-[a-z]+)?) (more )?(engines|databases)\b/i);
   });
 
   it('carries the vendor identity, which is what a model is asked to verify', () => {

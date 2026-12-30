@@ -21,6 +21,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "knip": "knip",
+    "engines": "node scripts/engines-from-manifests.mjs",
     "secrets": "secretlint '**/*'",
     "audit": "bun audit",
     "a11y": "bun run scripts/lighthouse-gate.mjs",

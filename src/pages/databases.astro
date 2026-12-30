@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { engines, externalEngines, engineReference, type EngineCategory } from '../data/engines';
+import { engineDocument, engines, externalEngines, type EngineCategory } from '../data/engines';
 import { databases } from '../data/home';
 import { site } from '../lib/site';
 
@@ -24,39 +24,40 @@ const ORDER: EngineCategory[] = [
   'Network',
   'Platform',
   'Object store',
+  'Office and CRM',
 ];
 
 const BLURBS: Record<EngineCategory, string> = {
-  SQL: 'Pooled connections, catalog introspection, visual EXPLAIN and ER diagrams.',
-  Analytics: 'Columnar and in-process engines — scan-heavy queries and file-backed tables.',
+  SQL: 'Relational servers and files, each queried in its own dialect as typed.',
+  Analytics: 'Warehouses, columnar engines and in-process analytics, for scan-heavy queries over large tables.',
   Federated: 'One query across several underlying systems; the catalog is the federation.',
   Document: 'Collections and nested documents, with the grid flattening what it can.',
-  'Key-value': 'Ordered keyspaces. Tables and collections are conventions over the keys.',
+  'Key-value': 'Items reached by key, browsed by prefix or by level.',
   'Wide-column': 'Partition-and-clustering-key stores, where a scan is a decision, not a default.',
   Graph: 'Nodes and relationships read in their own query language, and drawn as a graph beside the grid.',
   Vector: "Collections of vectors and payloads, searched by similarity in the engine's own request format.",
   Search:
-    'Index-first engines queried through their own SQL endpoint, Elasticsearch SQL or OpenSearch SQL, not the JSON query DSL.',
-  'Time-series': 'Metric stores read through their own query language; the series is the table.',
-  Streaming: 'Logs of records, browsed by offset or by time rather than queried.',
+    'Index-first engines, queried through the SQL endpoint of the server or through one JSON request for its HTTP API.',
+  'Time-series': 'Measurements over time, read in the SQL or the query language of the engine.',
+  Streaming: 'Brokers and their messages, browsed and read rather than queried.',
   Industrial:
     'Plant-floor protocols read as they are published: an address space, a topic namespace or a register map.',
-  Network: 'Network devices read over their own management protocols, configuration and state as a tree.',
+  Network: 'Network devices and LoRaWAN network servers, their configuration and state read as a tree.',
   Platform: 'A cluster read through its API server, workloads and their objects rather than rows.',
   'Object store': 'Buckets and objects with their metadata, and a capped preview of what an object holds.',
+  'Office and CRM': 'Records kept in a desktop file, a spreadsheet or a CRM, read and never written.',
 };
 
 // Every card is shown, but the counters count external engines only, so they
-// sum to the same externalEngines.length the heading and description state. An
-// embedded store in a group (LibreDB, in Key-value), and an engine that connects
-// through another engine's driver (MariaDB, in SQL), is named beside the counter
-// instead of being added to it.
+// sum to the same externalEngines.length the heading and description state. The
+// embedded store (LibreDB, in Key-value) is named beside the counter instead of
+// being added to it.
 const groups = ORDER.map((cat) => ({
   cat,
   blurb: BLURBS[cat],
   items: engines.filter((e) => e.cat === cat),
   counted: externalEngines.filter((e) => e.cat === cat).length,
-  embedded: engines.filter((e) => e.cat === cat && (e.embedded || e.via)).map((e) => e.name),
+  embedded: engines.filter((e) => e.cat === cat && e.embedded).map((e) => e.name),
 })).filter((g) => g.items.length > 0);
 
 const schema = [
@@ -135,9 +136,17 @@ const schema = [
                       <div>
                         <dt>Reference</dt>
                         <dd>
-                          <code>{engineReference(e.id)}</code>
+                          <a href={engineDocument(e)} target="_blank" rel="noreferrer">
+                            {e.document}
+                          </a>
                         </dd>
                       </div>
+                      {e.relatives.length > 0 && (
+                        <div>
+                          <dt>Also connects</dt>
+                          <dd>{e.relatives.map((r) => `${r.product} ${r.versions.join(', ')}`).join(' · ')}</dd>
+                        </div>
+                      )}
                     </dl>
 
                     <p class="dbp__not">
@@ -157,7 +166,7 @@ const schema = [
       </p>
       <p class="dbp__more">
         {databases.footnote}
-        <a href={site.links.docs} target="_blank" rel="noreferrer">Read the provider docs ↗</a>
+        <a href={site.links.providers} target="_blank" rel="noreferrer">Read the provider docs ↗</a>
       </p>
     </div>
   </section>
@@ -293,7 +302,8 @@ const schema = [
     height: 44px;
     border: var(--border-width-1) solid var(--border-subtle);
     border-radius: var(--radius-m);
-    background: var(--background-subtle);
+    /* White in both themes, as the homepage hexagons: the marks are drawn for it. */
+    background: var(--neutral-0);
   }
   .dbp__name {
     font-family: var(--font-heading);
@@ -325,11 +335,12 @@ const schema = [
     margin: 2px 0 0;
     font: var(--weight-regular) 12.5px / 1.5 var(--font-mono);
     color: var(--text-primary);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
-  .dbp__specs code {
-    font: inherit;
-    color: inherit;
+  .dbp__specs a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* The honest-limit line is the point of the page — it gets its own block, not

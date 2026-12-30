@@ -99,7 +99,8 @@ tests/                  the gate
 | Change                            | File                                                             |
 | --------------------------------- | ---------------------------------------------------------------- |
 | Homepage wording                  | `src/data/home.ts`                                               |
-| An engine's description or limits | `src/data/engines.ts`                                            |
+| An engine's category or transport | `src/data/engines.ts`                                            |
+| Any other fact about an engine    | its provider manifest, then `bun run engines`                    |
 | A blog post                       | the CMS, or `outstatic/content/posts/*.md`                       |
 | Domain, repo, external links      | `site.config.json`                                               |
 | A design token                    | `design-system/` **and** `src/styles/ds/` — the test hashes both |
@@ -177,7 +178,8 @@ drifts out of step.
 ## Regenerating assets
 
 ```sh
-./scripts/fetch-engine-logos.sh          # the nineteen fetched engine marks
+./scripts/fetch-engine-logos.sh          # the fetched engine marks
+bun run engines --plugins ../libredb-studio-plugins --studio ../libredb-studio   # the engine data, and a mark for a new engine
 node scripts/logo-contrast-report.mjs    # how each reads on the white plate
 bun run build && bun run scripts/og/build-og.mjs   # public/og/default.png
 node scripts/contrast.mjs "#7f87a7" "#141829"   # one contrast pair

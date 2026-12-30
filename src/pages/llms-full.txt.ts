@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { VENDOR, VENDOR_ADDRESS_FULL } from '../data/company';
 import { channels } from '../data/deploy-channels';
-import { engines, externalEngines } from '../data/engines';
+import { agentEngines, connectableCount, engines, externalEngines, relatives } from '../data/engines';
 import { featureDetails } from '../data/features';
 import { faq } from '../data/faq';
 import { features } from '../data/home';
@@ -27,6 +27,8 @@ const engineTable = () => {
 };
 
 const engineLimits = () => engines.map((e) => `- **${e.name}** — ${e.not}`).join('\n');
+
+const relativeList = () => relatives.map((r) => `- ${r.product} ${r.versions.join(', ')}, through ${r.via}`).join('\n');
 
 const featureBlocks = () =>
   features
@@ -85,14 +87,20 @@ each machine. Access is granted and revoked through an OIDC identity provider.
 The comparison that matters is not a feature list but where the tool runs; that argument
 is at ${site.url}/compare.
 
-## Supported engines (${externalEngines.length}, plus the embedded LibreDB store and MariaDB through the MySQL driver)
+## Supported engines (${externalEngines.length}, plus the embedded LibreDB store)
 
 ${engineTable()}
+
+### Products that connect through the package of another engine (${relatives.length})
+
+Together with the engines above, ${connectableCount} connectable products.
+
+${relativeList()}
 
 ### What each engine does NOT do
 
 These boundaries are documented rather than omitted. Agent mode, for example, runs
-statements on seven engines and not on the rest.
+statements on ${agentEngines.length} engines and the embedded LibreDB store, and not on the rest.
 
 ${engineLimits()}
 

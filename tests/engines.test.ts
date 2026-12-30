@@ -1,62 +1,42 @@
 import { describe, expect, it } from 'bun:test';
-import { engines, externalEngines, engineReference, defaultEngineId } from '../src/data/engines';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import generated from '../src/data/engines.generated.json';
+import {
+  agentEngines,
+  connectableCount,
+  defaultEngineId,
+  engineDocument,
+  engines,
+  externalEngines,
+  featuredEngines,
+  mcpStatementEngines,
+  relatives,
+} from '../src/data/engines';
+import { faq } from '../src/data/faq';
+import { featureDetails } from '../src/data/features';
+import { databases } from '../src/data/home';
+import { supportersPage } from '../src/data/supporters';
 
 /**
- * The engine cards make three kinds of claim a reader can act on: which doc to
- * open, how the provider connects, and what the engine cannot do. All three
- * drifted at once against libredb-studio/docs/providers — the REFERENCE line
- * pointed at two files that do not exist, Couchbase was described as using a
- * native SDK when the provider is HTTP REST, and two cards named the wrong set
- * of engines for agent mode. These lock the shape of those claims.
+ * The engine cards make claims a reader can act on: which document to open, how the
+ * package connects, and what it cannot do. All of them drifted while they were typed by
+ * hand, so all but the category, the transport and a few descriptions now come from the
+ * provider manifests. These hold the hand-written half to the generated one, and every
+ * count on the site to the lists.
  */
-describe('engine reference paths', () => {
-  // docs/providers/README.md § Conventions: "Filename = canonical type-id".
-  // Our ids are type-ids except for these two, which are product names.
-  const CANONICAL_DOC: Record<string, string> = {
-    postgresql: 'docs/providers/postgres.md',
-    sqlserver: 'docs/providers/mssql.md',
-    mariadb: 'docs/providers/mysql.md',
-  };
+const facts = new Map(generated.engines.map((e) => [e.document, e]));
+const factsOf = (document: string) => facts.get(document)!;
 
-  it('maps the product-name ids to their canonical type-id doc', () => {
-    for (const [id, expected] of Object.entries(CANONICAL_DOC)) {
-      expect(engineReference(id), `${id} must not point at docs/providers/${id}.md`).toBe(expected);
-    }
+describe('the generated file', () => {
+  it('names the commit of each repository it was read at', () => {
+    for (const source of Object.values(generated.sources)) expect(source.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
-  it('leaves every other id alone — it already is the type-id', () => {
-    for (const e of engines) {
-      if (e.id in CANONICAL_DOC) continue;
-      expect(engineReference(e.id)).toBe(`docs/providers/${e.id}.md`);
-    }
-  });
-
-  it('points the default engine at a real doc name', () => {
-    expect(engineReference(defaultEngineId)).toBe('docs/providers/postgres.md');
-  });
-});
-
-describe('agent mode names the same seven engines everywhere', () => {
-  // Seven type-ids carry a non-null agent statement language, which is what an
-  // agent run that sends statements needs: libredb-studio/src/lib/agent/
-  // agent-manifest.ts, AGENT_STATEMENT_LANGUAGE. MariaDB rides the MySQL one.
-  // Cards that enumerate the set must name all seven: a stale list reads as
-  // "MySQL cannot", which is how the four-engine list outlived MySQL's arm.
-  const AGENT_ENGINES = ['postgresql', 'mysql', 'mariadb', 'sqlite', 'duckdb', 'sqlserver', 'mongodb', 'kubernetes'];
-  const NAMES = ['PostgreSQL', 'MySQL', 'SQLite', 'DuckDB', 'SQL Server', 'MongoDB', 'Kubernetes'];
-
-  it('advertises agent mode on exactly those engines, and on no other', () => {
-    const advertised = engines.filter((e) => /agent mode/i.test(e.desc)).map((e) => e.id);
-    expect(advertised.sort()).toEqual([...AGENT_ENGINES].sort());
-  });
-
-  it('never enumerates the set without all seven', () => {
-    const enumerations = engines.filter((e) => /agent mode sends statements only on /i.test(e.not));
-    expect(enumerations.length).toBeGreaterThan(0);
-    for (const e of enumerations) {
-      for (const n of NAMES) expect(e.not, `${e.id}: agent mode also runs on ${n}`).toContain(n);
-    }
+  it('has each type id once, and each has a card', () => {
+    const ids = generated.engines.map((e) => e.typeId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(engines.length).toBe(ids.length);
+    expect(new Set(engines.map((e) => e.id)).size).toBe(engines.length);
   });
 });
 
@@ -64,65 +44,155 @@ describe('engine card data is complete', () => {
   it('gives every engine a transport, a description and a stated limit', () => {
     for (const e of engines) {
       expect(e.tr.length, `${e.id} transport`).toBeGreaterThan(0);
-      expect(e.desc.length, `${e.id} description`).toBeGreaterThan(0);
+      expect(e.desc.length, `${e.id} description`).toBeGreaterThan(40);
       expect(e.not.length, `${e.id} limit`).toBeGreaterThan(0);
     }
   });
 
-  it('has no duplicate ids', () => {
-    expect(new Set(engines.map((e) => e.id)).size).toBe(engines.length);
+  it('writes no port into a transport by hand, and shows the default port of the manifest', () => {
+    for (const e of engines) {
+      const { port } = factsOf(e.document);
+      if (port === null) expect(e.tr, e.id).not.toContain('\u00b7');
+      else expect(e.tr, e.id).toEndWith(` \u00b7 ${port}`);
+    }
+  });
+
+  it('links the document of the package that declares the engine', () => {
+    for (const e of engines) {
+      expect(engineDocument(e)).toMatch(
+        /^https:\/\/github\.com\/libredb\/libredb-studio-plugins\/blob\/main\/providers\/[a-z0-9]+\/docs\/[a-z0-9]+\.md$/,
+      );
+    }
+  });
+
+  it('serves a mark for every engine and no mark for anything else', () => {
+    const marks = readdirSync('public/engines').sort();
+    expect(marks).toEqual(engines.map((e) => e.logo.replace('/engines/', '')).sort());
+    for (const file of marks) {
+      expect(readFileSync(`public/engines/${file}`, 'utf8'), file).not.toMatch(
+        /<script|<foreignObject|\son\w+=|href=/i,
+      );
+    }
   });
 });
 
-describe('the engine count is stated consistently', () => {
-  // The count appears as prose in several places. It has drifted twice — the
-  // site said sixteen while docs/providers/README.md listed seventeen providers,
-  // and later nineteen (LibreDB included) while the product counted eighteen.
-  //
-  // The rule is libredb-studio's (src/lib/db/compatibility.ts,
-  // `connectableProductCount`, #424): a published count is the external engines,
-  // `EXTERNAL_DATABASE_TYPES`, so the embedded store is shown but never counted.
-  const WORD = 'forty-one';
-  const STALE = ['seventeen engines', 'eighteen engines', 'nineteen engines'];
+describe('the limits a card must not leave out', () => {
+  it('says read-only exactly where the package has no code that writes', () => {
+    for (const e of engines) {
+      const readOnly = factsOf(e.document).writeReach === 'none';
+      expect(e.not.includes('Read-only:'), e.id).toBe(readOnly);
+    }
+  });
 
-  it('matches the number of external engines actually defined', () => {
-    expect(externalEngines.length).toBe(41);
+  it('says that a package was not run against the vendor’s own service, on the card and in the FAQ', () => {
+    const notRun = generated.engines.filter((e) => e.notRunAgainst !== null).map((e) => e.name);
+    // Written out: a document that says it in other words would drop its engine from the card without a word.
+    expect(notRun.toSorted()).toEqual([
+      'Amazon Athena',
+      'Amazon DynamoDB',
+      'Amazon Redshift',
+      'Databricks',
+      'Firestore',
+      'Google Cloud Spanner',
+      'Google Cloud Spanner (PostgreSQL)',
+      'Google Sheets',
+      'S3-compatible object storage',
+      'SAP HANA',
+      'Salesforce',
+    ]);
+    expect(
+      engines
+        .filter((e) => e.not.startsWith('Not run against '))
+        .map((e) => e.name)
+        .sort(),
+    ).toEqual(notRun.sort());
+    const answer = faq.find((f) => f.q === 'Which databases are supported?')!.a;
+    const sentence = answer.split('. ').find((s) => s.includes('have not been run against'))!;
+    for (const name of notRun) expect(sentence).toContain(name);
+  });
+
+  it('names the services and editions its document says were not measured', () => {
+    const named = engines.filter((e) => factsOf(e.document).notMeasured.length > 0);
+    expect(named.map((e) => e.id)).toContain('timeplus');
+    for (const e of named) for (const words of factsOf(e.document).notMeasured) expect(e.not, e.id).toContain(words);
+  });
+
+  it('claims agent mode and MCP only where Studio grants them', () => {
+    expect(agentEngines.length).toBeGreaterThan(0);
+    for (const e of externalEngines) {
+      const granted = agentEngines.includes(e);
+      expect(granted, e.id).toBe(factsOf(e.document).agentMode);
+      expect(/No agent mode/.test(e.not), `${e.id}: the card and the grant disagree`).toBe(!granted);
+      if (!granted) expect(e.desc, `${e.id} describes an agent it does not have`).not.toMatch(/\bagent\b/i);
+    }
+    for (const e of mcpStatementEngines) expect(e.not, e.id).not.toContain('MCP');
+  });
+});
+
+describe('the products that connect through another engine’s package', () => {
+  it('says on the card that they can offer less than the engine itself', () => {
+    expect(engines.filter((e) => e.relatives.length > 0).length).toBeGreaterThan(0);
+    for (const e of engines) expect(e.not.includes('can offer less'), e.id).toBe(e.relatives.length > 0);
+  });
+
+  it('claims every capability for the engine named on the card alone', () => {
+    for (const e of engines) {
+      if (e.not.startsWith('Every capability')) expect(e.not, e.id).toContain(`on ${e.name} itself.`);
+    }
+  });
+});
+
+describe('the pages beside /databases', () => {
+  it('do not claim a live server for every engine while a card says that a service was not tried', () => {
+    expect(engines.some((e) => e.notRun)).toBe(true);
+    expect(JSON.stringify(supportersPage)).not.toMatch(/every supported engine is probed/i);
+  });
+});
+
+describe('the counts are computed', () => {
+  it('counts the engines agent mode and MCP reach as every other count does, without the embedded store', () => {
+    const embedded = engines.filter((e) => e.embedded);
+    expect(embedded.map((e) => e.agentMode)).toEqual([true]);
+    expect([...agentEngines, ...mcpStatementEngines].filter((e) => e.embedded)).toEqual([]);
+    const agent = faq.find((f) => f.q === 'What does the database agent do?')!.a;
+    const limits = featureDetails.map((f) => f.limit).filter((limit) => limit?.includes('Agent mode sends statements'));
+    expect(limits).toHaveLength(1);
+    for (const text of [agent, ...limits]) {
+      expect(text).toContain(`on ${agentEngines.length} of the engines`);
+      expect(text).toContain('LibreDB itself, the embedded store,');
+    }
+  });
+
+  it('claims no object tree for every engine while a card says there is none', () => {
+    expect(engines.some((e) => e.not.includes('No object tree.'))).toBe(true);
+    expect(databases.intro).not.toMatch(/\btree\b/);
   });
 
   it('flags exactly one entry as the embedded store, and it is LibreDB', () => {
     expect(engines.filter((e) => e.embedded).map((e) => e.id)).toEqual(['libredb']);
+    expect(externalEngines.length).toBe(engines.length - 1);
   });
 
-  it('shows MariaDB through the MySQL driver without counting it', () => {
-    const viaEngines = engines.filter((e) => e.via);
-    expect(viaEngines.map((e) => [e.id, e.via])).toEqual([['mariadb', 'mysql']]);
-    for (const e of viaEngines) {
-      expect(externalEngines).not.toContain(e);
-      expect(
-        engines.some((d) => d.id === e.via && !d.via),
-        `${e.id}: via names a driver engine`,
-      ).toBe(true);
+  it('counts a connectable product as an external engine or a relative of one', () => {
+    expect(relatives.map((r) => r.product)).toContain('MariaDB');
+    const names = new Set(engines.map((e) => e.name));
+    for (const r of relatives) expect(names.has(r.product), `${r.product} is an engine too`).toBe(false);
+    expect(connectableCount).toBe(externalEngines.length + relatives.length);
+  });
+
+  it('writes no count of engines into the copy', () => {
+    const COUNT =
+      /\b(\d{2,}|(twen|thir|for|fif|six|seven|eigh|nine)ty(-\w+)?|\w+teen) (more |named |database |external )*(engines|databases|drivers)\b/i;
+    expect('forty-one engines').toMatch(COUNT);
+    expect('thirty-seven more engines').toMatch(COUNT);
+    for (const file of readdirSync('src/data').filter((f) => f.endsWith('.ts'))) {
+      expect(readFileSync(`src/data/${file}`, 'utf8').match(COUNT)?.[0], file).toBeUndefined();
     }
   });
 
-  it('is spelled the same way everywhere it is written out', () => {
-    const sources = ['src/data/home.ts', 'src/data/faq.ts', 'src/data/engines.ts', 'src/data/compare.ts'] as const;
-    for (const f of sources) {
-      const text = readFileSync(f, 'utf8').toLowerCase();
-      for (const stale of STALE) expect(text.includes(stale), `${f} still says "${stale}"`).toBe(false);
-      expect(text.includes(WORD), `${f} should name the count`).toBe(true);
-    }
-  });
-
-  it('derives the count on /databases instead of writing it out', () => {
-    const text = readFileSync('src/pages/databases.astro', 'utf8').toLowerCase();
-    for (const stale of STALE) expect(text.includes(stale), `databases.astro still says "${stale}"`).toBe(false);
-    expect(text).toContain('externalengines.length');
-  });
-
-  it('keeps every engine logo pointing at a file that exists', () => {
-    for (const e of engines) {
-      expect(existsSync(`public${e.logo}`), `${e.id}: missing public${e.logo}`).toBe(true);
-    }
+  it('shows engines on the homepage that exist, the default one among them', () => {
+    expect(new Set(featuredEngines).size).toBe(featuredEngines.length);
+    expect(featuredEngines.map((e) => e.id)).toContain(defaultEngineId);
+    for (const e of featuredEngines) expect(existsSync(`public${e.logo}`)).toBe(true);
   });
 });
