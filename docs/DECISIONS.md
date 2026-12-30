@@ -319,17 +319,17 @@ the prototype's raw `rgba()`, which is the same composite through the token.
 
 Every mark is **self-hosted** in `public/engines/` (the prototype hot-linked
 jsDelivr and `cdn.simpleicons.org`). `scripts/fetch-engine-logos.sh` re-downloads
-the nineteen that come from a CDN, with devicon pinned to `v2.17.0`; `@latest` is
+those that come from a CDN, with devicon pinned to `v2.17.0`; `@latest` is
 a moving target that can restructure a path and break a production build.
 
 Three ids deliberately differ from their upstream slug — `libsql` is served as
 `turso`, `druid` as `apachedruid`, `kafka` as `apachekafka`. Renaming them to
 match breaks the fetch.
 
-Nine marks are not fetched. `libredb.svg` is our own. Seven — Db2, Neo4j,
-Milvus, Qdrant, both InfluxDB types and Oxia — are the
-generic marks the product draws for itself
-(`libredb-studio/src/components/icons/db-icons.tsx`), stroked in `#334155`.
+The other marks are not fetched. `libredb.svg` is our own. Most are the generic
+marks the product draws for itself, stroked in `#334155`: an engine's provider
+manifest carries its icon, and `scripts/engines-from-manifests.mjs` writes the
+file for an engine that has none yet.
 The product chose not to use those vendors' logos (Neo4j's provider doc lists it
 as a known limitation), and the site does not show a vendor mark the product
 itself refuses; Db2 has no CDN mark in any case. Databend's is
