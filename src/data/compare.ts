@@ -90,7 +90,7 @@ export const consequences: Consequence[] = [
   {
     question: 'Answering "who ran that query?"',
     desktop: 'Whatever the database server happened to log.',
-    beside: 'An audit trail against a person, in the tool.',
+    beside: 'With LibreDB Platform, a log of each query and who ran it. Studio alone keeps each person’s own history.',
   },
   {
     question: 'Reading production from a phone at 2am',

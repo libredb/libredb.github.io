@@ -1,6 +1,13 @@
 import config from '../../site.config.json' with { type: 'json' };
+import type { Releases } from './releases.mjs';
 
-export const site = config;
+/** `vite.define` in astro.config.mjs puts the releases it read from GitHub in this name's place. */
+declare const __RELEASES__: Releases;
+
+export const releases = __RELEASES__;
+
+/** `version` is Studio's newest release. */
+export const site = { ...config, version: releases.studio };
 
 /**
  * A site-relative path in the form the static host actually serves.

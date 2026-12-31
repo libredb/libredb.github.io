@@ -23,8 +23,6 @@
 const REPO = 'https://github.com/libredb/libredb-database';
 
 export const meta = {
-  /** Matches the version the README's own CDN example pins. */
-  version: '0.2.2',
   status: 'Early beta · MIT · zero dependencies',
   repo: REPO,
   npm: 'https://www.npmjs.com/package/@libredb/libredb',
@@ -80,12 +78,12 @@ export const architecture: Trait[] = [
   {
     title: 'Readable on purpose',
     detail:
-      'The kernel is under a thousand lines, roughly half of it explanatory prose. The claim is not that it is short — it is that you can open it and learn how a database actually works.',
+      'The kernel is one file of about 1,200 lines, roughly half of it explanatory prose. The claim is not that it is short — it is that you can open it and learn how a database actually works.',
   },
   {
     title: 'Nothing hidden',
     detail:
-      'Queries are plain in-engine scans, errors surface rather than being swallowed, and the costs are visible: O(n) scans and no secret indexes. Under 6 kB min+brotli, ESM only, full types shipped.',
+      'Queries are plain in-engine scans, errors surface rather than being swallowed, and the costs are visible: O(n) scans, and an index only where you create one. Under 9 kB min+brotli, ESM only, full types shipped.',
   },
 ];
 
@@ -120,7 +118,7 @@ export const fitFor = [
 
 export const notFor = [
   'A hardened production datastore at scale. It is an early beta; the beachhead is test and dev.',
-  'Secondary indexes or a query planner — a find or where is an O(n) scan by design in v1.',
+  'A query planner or a range index. An index answers equality on one field, and every other query is an O(n) scan.',
   'Concurrent multi-process access, replication, or a networked client/server. It is embedded, in-process and strictly single-writer.',
   'SQL wire compatibility or an existing driver ecosystem.',
 ];

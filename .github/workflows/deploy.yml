@@ -3,6 +3,12 @@ name: Deploy to GitHub Pages
 # Production deploy is gated on publishing a GitHub release.
 # Build verification on PRs / main pushes lives in ci.yml.
 #
+# The daily run publishes no change to the site. When Studio has a release that
+# the live pages do not name, it builds the commit that is already live once
+# more, and that build reads the new version number. GitHub turns the schedule
+# off when this repository has had no activity for 60 days; `gh workflow enable
+# deploy.yml` turns it on again.
+#
 # NOTE for CMS authors: saving a post in the Outstatic dashboard commits Markdown
 # to main, which runs ci.yml but does NOT publish. Cut a release (or run this
 # workflow from the Actions tab) to put new posts live.
@@ -10,6 +16,8 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
 
 permissions:
   contents: read
@@ -21,11 +29,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source:
+    name: Choose the commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The history of main, which a scheduled run looks the live commit up in.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Choose the commit
+        id: source
+        run: node scripts/deploy-source.mjs >> "$GITHUB_OUTPUT"
+
   build:
+    needs: source
+    if: needs.source.outputs.commit != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.commit }}
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -60,7 +95,7 @@ jobs:
             echo "| Node | $node_version |"
             echo "| Astro | $astro_version |"
             echo "| Pages built | $pages_built |"
-            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| Commit | \`$(git rev-parse --short HEAD)\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifact
@@ -76,7 +111,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [source, build]
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
@@ -87,13 +122,14 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          COMMIT: ${{ needs.source.outputs.commit }}
         run: |
           {
             echo "## 🚀 Production deploy — \`${{ job.status }}\`"
             echo ""
             echo "| Item | Value |"
             echo "| --- | --- |"
-            echo "| Release | ${RELEASE_TAG:-_manual dispatch_} |"
+            echo "| Release | ${RELEASE_TAG:-none, started by $GITHUB_EVENT_NAME} |"
             echo "| Site URL | ${PAGE_URL:-n/a} |"
-            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| Commit | \`${COMMIT::7}\` |"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { capabilities, contact, limits, offer, status, tiers, tour } from '../data/platform';
-import { site } from '../lib/site';
+import { releases, site } from '../lib/site';
 
 /**
  * No `url` on the SoftwareApplication node and no offers: the product has no
@@ -17,7 +17,7 @@ const schema = [
     operatingSystem: 'Self-hosted (Linux, Docker)',
     description:
       'Database access governance for teams — single sign-on, sealed credentials, per-person grants and a query audit log, built on the open-source LibreDB Studio editor.',
-    softwareVersion: '1.0.1',
+    softwareVersion: releases.platform,
     publisher: { '@id': `${site.url}/#organization` },
   },
   {

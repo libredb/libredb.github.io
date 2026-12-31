@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { openSource } from '../data/home';
 import { licenceGrants, contributing, security } from '../data/open-source';
+import { offer } from '../data/platform';
 import { site } from '../lib/site';
 
 const schema = [
@@ -64,11 +65,12 @@ const schema = [
       <section class="os2__block" aria-labelledby="line-h">
         <div class="os2__blockhead">
           <p class="os2__kicker">The commercial line</p>
-          <h2 class="os2__h" id="line-h">Nothing is sold, nothing is held back</h2>
+          <h2 class="os2__h" id="line-h">Studio has no paid edition</h2>
           <p class="os2__blocklead">
-            There is no paid edition and no hosted offering, so no capability is kept out of the MIT build to create a
-            reason to pay. The comparison below is licence and feature scope only — the things a community edition
-            elsewhere tends to withhold.
+            There is no hosted offering either, so no capability is kept out of the MIT build to create a reason to pay.
+            The product with a price is <a href="/platform/">LibreDB Platform</a>, which manages who in a team reaches
+            which database: free for {offer.seats} for {offer.term}, paid for more seats. The comparison below is
+            licence and feature scope only: the things a community edition elsewhere tends to withhold.
           </p>
         </div>
 
