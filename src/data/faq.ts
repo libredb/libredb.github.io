@@ -1,4 +1,5 @@
 import { agentEngines, connectableCount, engines, externalEngines, relatives } from './engines';
+import { offer } from './platform';
 
 const sentence = (names: string[]) => `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const notRun = engines.filter((e) => e.notRun);
@@ -19,7 +20,7 @@ export const faq = [
   },
   {
     q: 'Is anything held back from the open-source build?',
-    a: 'No. OIDC single sign-on, ER diagrams, the AI assistant and the MongoDB and Redis drivers are all in the MIT build. Nothing is sold: there is no paid edition or hosted offering, and no capability is held back from the MIT build to create a reason to pay.',
+    a: `No. OIDC single sign-on, ER diagrams, the AI assistant and the MongoDB and Redis drivers are all in the MIT build. Studio has no paid edition and no hosted offering, and no capability is held back from the MIT build to create a reason to pay. LibreDB Platform, which manages who in a team reaches which database, is a separate product. Its licence is free for ${offer.seats} for ${offer.term}, and more seats are paid.`,
   },
   {
     q: 'Why does each engine list what it does not do?',
@@ -39,6 +40,6 @@ export const faq = [
   },
   {
     q: 'How is it secured for a team?',
-    a: 'OIDC single sign-on, role-based access control, an audit trail of every executed query, and risk analysis before a destructive statement runs. First boot generates its own secrets and prints them once; native channels bind to localhost by default.',
+    a: 'OIDC single sign-on, role-based access control, an audit log, and risk analysis before a destructive statement runs. The audit log holds sign-ins, maintenance, object edits, schema migrations, and agent and MCP operations. Queries from the editor are not in it: they stay in each person’s own history. LibreDB Platform logs each of them with who ran it. First boot generates its own secrets and prints them once; native channels bind to localhost by default.',
   },
 ] as const;

@@ -84,10 +84,10 @@ export const featureDetails: FeatureDetail[] = [
       'Colour-coded health thresholds — healthy, warning, critical',
       'Live pool metrics: total, active, idle, waiting',
       'One-click VACUUM, ANALYZE, REINDEX, UPDATE STATISTICS, DBCC CHECKDB, ALTER INDEX REBUILD',
-      'An audit trail of every query executed across the organisation',
+      'An audit log of sign-ins, maintenance, object edits, schema migrations, and agent and MCP operations, exported as CSV or JSON',
     ],
     limit:
-      'The maintenance toolkit and the audit trail are admin-only. What each panel can show is bounded by what the engine reports — an embedded engine with no sessions shows storage, not connections.',
+      'The maintenance toolkit and the audit log are admin-only. Queries from the editor are not in that log: they stay in each person’s own history, and LibreDB Platform logs each of them with who ran it. What each panel can show is bounded by what the engine reports — an embedded engine with no sessions shows storage, not connections.',
   },
   {
     n: '06',

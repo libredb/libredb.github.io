@@ -46,8 +46,8 @@ gate on push. `prepare` points `core.hooksPath` at it on install.
 
 `.github/workflows/ci.yml` runs this gate on every PR and push to `main`, plus a
 second job that builds the CMS app. It never deploys. `.github/workflows/deploy.yml`
-publishes to GitHub Pages, and it only runs when a **GitHub release is published**
-(or when dispatched by hand).
+publishes to GitHub Pages, and it only runs when a **GitHub release is published**,
+when dispatched by hand, or once a day for a new Studio version (see "Deploying").
 
 > Saving a post in the CMS commits Markdown to `main`, which runs CI but does not
 > publish. Cut a release to put new posts live.
@@ -104,6 +104,7 @@ tests/                  the gate
 | Its name or any other fact   | its package's manifest there, then the steps below               |
 | A blog post                  | the CMS, or `outstatic/content/posts/*.md`                       |
 | Domain, repo, external links | `site.config.json`                                               |
+| A product's version          | nothing: the build reads its latest GitHub release               |
 | A design token               | `design-system/` **and** `src/styles/ds/` — the test hashes both |
 | A contrast lift              | `src/styles/a11y.css`, with the measured ratio in a comment      |
 
@@ -176,8 +177,15 @@ In this order:
 
 ## Deploying
 
-Push to `main`. The workflow runs the gate and, if green, publishes `dist/` to
-GitHub Pages.
+Publish a GitHub release of this repository, or run `deploy.yml` from the Actions
+tab. Either builds `dist/` and publishes it to GitHub Pages. A push to `main`
+reaches the Netlify test site only.
+
+The version numbers on the pages are read while the site is built, so they would
+stay at those of the last release of the site. Once a day `deploy.yml` compares
+the Studio version in <https://libredb.org/build.json> with Studio's latest release.
+When they differ, it builds the commit named in that file again. It never takes
+`main`, so what is merged and not released stays unpublished.
 
 The custom domain lives in `public/CNAME`; `site.config.json` is what everything
 else derives from, and `tests/domain.test.ts` fails if any copy of the domain

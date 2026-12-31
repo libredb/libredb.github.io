@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import site from './site.config.json' with { type: 'json' };
 import { redirectPaths } from './src/data/redirects.ts';
 import { postEngine } from './src/lib/posts.ts';
+import { latestReleases } from './src/lib/releases.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 
 // Read from the posts themselves rather than a generated list: a second copy of
@@ -85,6 +86,8 @@ export default defineConfig({
   ],
 
   vite: {
+    // Read here, once, so that every page of a build names the same release.
+    define: { __RELEASES__: JSON.stringify(await latestReleases()) },
     build: {
       cssMinify: 'lightningcss',
       // Never base64 a webfont into the render-blocking stylesheet: the default

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { architecture, fitFor, intro, meta, notFor, reliability, sample } from '../data/libredb-database';
-import { site } from '../lib/site';
+import { releases, site } from '../lib/site';
 
 const schema = [
   {
@@ -11,7 +11,7 @@ const schema = [
     programmingLanguage: 'TypeScript',
     codeRepository: meta.repo,
     license: 'https://opensource.org/licenses/MIT',
-    softwareVersion: meta.version,
+    softwareVersion: releases.database,
     publisher: { '@id': `${site.url}/#organization` },
   },
 ];
@@ -38,7 +38,7 @@ const escaped = sample.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
       <p class="u-eyebrow">The database</p>
       <h1 class="doc__title" id="db-title">Multi-model without the magic</h1>
       <p class="doc__intro">{intro}</p>
-      <p class="db__status">{meta.status} · v{meta.version}</p>
+      <p class="db__status">{meta.status} · v{releases.database}</p>
 
       <!-- The three lenses, in one file ---------------------------------------- -->
       <section class="doc__block" aria-labelledby="use-h">

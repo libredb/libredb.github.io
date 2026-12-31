@@ -142,14 +142,14 @@ export const how = {
     {
       n: '04',
       t: 'Sign the whole team in',
-      d: 'OIDC single sign-on, role-based access control, an audit trail of every executed query, and risk analysis before a destructive statement runs.',
+      d: 'OIDC single sign-on, role-based access control, an audit log of sign-ins, maintenance and object edits, and risk analysis before a destructive statement runs.',
     },
   ],
   terminal: [
     { tone: 'dim', prompt: '$', text: 'railway add postgres' },
     { tone: 'bright', prompt: '$', text: 'docker run -p 3000:3000 libredb/libredb-studio' },
     { tone: 'dim', prompt: '→', text: 'https://studio.internal — open anywhere' },
-    { tone: 'dim', prompt: '✓', text: 'sso · rbac · query audit enabled' },
+    { tone: 'dim', prompt: '✓', text: 'sso · rbac · audit log enabled' },
   ],
 } as const;
 
@@ -350,7 +350,7 @@ export const openSource = {
   eyebrow: 'Open source',
   headline: { before: 'Nothing sits behind an ', gradient: 'enterprise wall', after: '' },
   intro:
-    'LibreDB Studio is MIT because it has to go everywhere. Nothing is sold: no paid edition, no hosted offering, and no capability held back from the MIT build to create a reason to pay.',
+    'LibreDB Studio is MIT because it has to go everywhere. It has no paid edition and no hosted offering, and no capability is held back from the MIT build to create a reason to pay. The product with a price is LibreDB Platform, which manages who in a team reaches which database.',
   tableHead: ['Capability', 'LibreDB Studio', 'Typical community editions'],
   /*
    * The right-hand column names no product, per the rule in compare.ts, and
