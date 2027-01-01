@@ -61,16 +61,10 @@ describe('the table /databases opens with', () => {
     const sql = generated.engines.filter((e) => e.readsSql && e.typeId !== 'libredb').length;
     expect(facts).toContain(`Studio reads what you type as SQL on ${sql} of the engines.`);
 
-    const cards = [...document.querySelectorAll('.dbp__engine')].map(textOf);
-    const saying = (words: RegExp) => cards.filter((card) => words.test(card)).length;
-    expect(facts).toContain(
-      `${saying(/Read-only: the package has no code that writes\./)} of the engines are read-only`,
-    );
-    expect(facts).toContain(
-      `${saying(/Not run against /)} of the engines were not run against the vendor's own service`,
-    );
-    expect(facts).toContain(`${saying(/Not measured: /)} more cards name`);
-    expect(saying(/Not run against .*Not measured: /)).toBe(0);
+    const readOnly = [...document.querySelectorAll('.dbp__engine')].filter((card) =>
+      textOf(card).includes('Read-only: the package has no code that writes.'),
+    ).length;
+    expect(facts).toContain(`${readOnly} of the engines are read-only: their package has no code that writes.`);
   });
 
   it('leads each row to the section of its kind', () => {

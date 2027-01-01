@@ -175,7 +175,6 @@ export const databases = {
     facts: [
       `Studio reads what you type as SQL on ${counted((e) => e.readsSql)} of the engines. What the editor takes on the others is in the document each card links to.`,
       `${counted((e) => e.readOnly)} of the engines are read-only: their package has no code that writes.`,
-      `${counted((e) => e.notRun)} of the engines were not run against the vendor's own service yet. ${counted((e) => e.notMeasured.length > 0)} more cards name a service, a product or an edition that was not measured.`,
     ],
     elsewhere: 'Also of this kind:',
   },

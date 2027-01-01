@@ -86,8 +86,6 @@ export interface Engine {
   readsSql: boolean;
   /** the package has no code that writes */
   readOnly: boolean;
-  /** the services, products and editions its document names as not measured */
-  notMeasured: string[];
   /** what an MCP client may do: run statements, read the schema only, or nothing */
   mcp: 'statements' | 'schema' | 'none';
   /** the provider document's path in libredb-studio-plugins */
@@ -371,7 +369,6 @@ const cards: Engine[] = [...joinFacts(products, generated.engines as Facts[])].m
     notRun: e.notRunAgainst !== null,
     readsSql: e.readsSql,
     readOnly: e.writeReach === 'none',
-    notMeasured: e.notMeasured,
     mcp: e.mcp,
     document: e.document,
   };

@@ -393,7 +393,8 @@ const schema = [
 
   .dbk__facts {
     display: grid;
-    gap: var(--space-04) var(--space-08);
+    gap: var(--space-03);
+    max-width: var(--measure-long);
     margin: var(--space-07) 0 0;
     padding: 0;
     list-style: none;
@@ -401,11 +402,6 @@ const schema = [
     line-height: 1.65;
     color: var(--text-secondary);
     text-wrap: pretty;
-  }
-  @media (min-width: 48rem) {
-    .dbk__facts {
-      grid-template-columns: repeat(3, 1fr);
-    }
   }
 
   .dbp__group {
