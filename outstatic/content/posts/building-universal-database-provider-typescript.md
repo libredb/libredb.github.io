@@ -15,7 +15,13 @@ tags:
   - value: architecture
     label: Architecture
 publishedAt: 2026-09-13T09:00:00.000Z
+updatedAt: 2027-01-01T15:00:00.000Z
 ---
+
+> **Updated on 1 January 2027.**
+> This post describes LibreDB Studio before version 2.0.
+> Since 2.0.0 every engine lives in a provider package of its own, so the `switch` in the factory and the files under `src/lib/db/providers` shown below are gone.
+> [We deleted every database engine from the core](/blog/every-database-engine-out-of-the-core/) says why, and what changed.
 
 ## Introduction: The Missing SPI in Modern Runtimes
 

@@ -48,6 +48,11 @@ describe('landmarks and document shape', () => {
     }
   });
 
+  it('names the year of the build in the footer', () => {
+    // It was typed in by hand, and said 2026 on the first day of 2027.
+    expect(home.querySelector('.ftr__legal')?.textContent).toBe(`Copyright © ${new Date().getUTCFullYear()} LibreDB`);
+  });
+
   it('opens with a skip link that targets #main', () => {
     const skip = home.querySelector('a.u-skip-link');
     expect(skip?.getAttribute('href')).toBe('#main');

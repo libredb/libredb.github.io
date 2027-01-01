@@ -518,6 +518,7 @@ export const footer = {
     { label: 'YouTube', href: 'https://www.youtube.com/@libredb' },
     { label: 'Sponsor', href: 'https://github.com/sponsors/libredb' },
   ],
-  legal: 'Copyright © 2026 LibreDB',
+  // The site is static, so this is the year it was last built in.
+  legal: `Copyright © ${new Date().getUTCFullYear()} LibreDB`,
   versionChip: `◆ studio ${site.version}`,
 } as const;
