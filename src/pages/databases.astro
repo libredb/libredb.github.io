@@ -91,38 +91,40 @@ const schema = [
           <li><span class="dbk__hex dbk__hex--also"></span>{databases.groups.key.also}</li>
         </ul>
 
-        <table class="dbk__table" aria-labelledby="dbk-title" style={`--most:${bySize[0]!.count}`}>
-          <thead>
-            <tr>
-              <th scope="col">{databases.groups.columns.kind}</th>
-              <th scope="col" class="dbk__number">{databases.groups.columns.engines}</th>
-              <th scope="col" class="dbk__number">{databases.groups.columns.also}</th>
-              <th scope="col" class="dbk__number">{databases.groups.columns.products}</th>
-              <th scope="col" class="dbk__example">{databases.groups.columns.example}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bySize.map((g) => <tr>
-              <th scope="row">
-                <div class="dbk__kind">
-                  <a href={`#${anchor(g)}`}>{g.cat}</a>
-                  <span class="dbk__marks" aria-hidden="true">
-                    {g.engines.map((e) => (
-                      <span class="dbk__hex dbk__hex--engine" title={e.name}></span>
-                    ))}
-                    {g.also.map((p) => (
-                      <span class="dbk__hex dbk__hex--also" title={p.product}></span>
-                    ))}
-                  </span>
-                </div>
-              </th>
-              <td class="dbk__number">{g.engines.length}</td>
-              <td class="dbk__number">{g.also.length}</td>
-              <td class="dbk__number dbk__number--all">{g.count}</td>
-              <td class="dbk__example">{examples(g)}</td>
-            </tr>)}
-          </tbody>
-        </table>
+        <div class="dbk__scroll">
+          <table class="dbk__table" aria-labelledby="dbk-title" style={`--most:${bySize[0]!.count}`}>
+            <thead>
+              <tr>
+                <th scope="col">{databases.groups.columns.kind}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.engines}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.also}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.products}</th>
+                <th scope="col" class="dbk__example">{databases.groups.columns.example}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bySize.map((g) => <tr>
+                <th scope="row">
+                  <div class="dbk__kind">
+                    <a href={`#${anchor(g)}`}>{g.cat}</a>
+                    <span class="dbk__marks" aria-hidden="true">
+                      {g.engines.map((e) => (
+                        <span class="dbk__hex dbk__hex--engine" title={e.name}></span>
+                      ))}
+                      {g.also.map((p) => (
+                        <span class="dbk__hex dbk__hex--also" title={p.product}></span>
+                      ))}
+                    </span>
+                  </div>
+                </th>
+                <td class="dbk__number">{g.engines.length}</td>
+                <td class="dbk__number">{g.also.length}</td>
+                <td class="dbk__number dbk__number--all">{g.count}</td>
+                <td class="dbk__example">{examples(g)}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
 
         <ul class="dbk__facts">
           {databases.groups.facts.map((fact) => <li>{fact}</li>)}
@@ -235,7 +237,6 @@ const schema = [
 
   /* The span of the page in one table, and the way into each section. */
   .dbk {
-    container-type: inline-size;
     margin-top: clamp(var(--space-09), 5vw, var(--space-11));
   }
   .dbk__title {
@@ -290,9 +291,16 @@ const schema = [
     gap: var(--space-03);
   }
 
+  /* The page cuts what is wider than it is, and with the text made larger the table can be:
+     it scrolls then. The padding leaves room for the focus ring of a name. */
+  .dbk__scroll {
+    container-type: inline-size;
+    margin: var(--space-05) calc(-1 * var(--space-02)) 0;
+    padding: 0 var(--space-02);
+    overflow-x: auto;
+  }
   .dbk__table {
     width: 100%;
-    margin-top: var(--space-05);
     border-collapse: collapse;
     font-size: var(--body-s-size);
     line-height: 1.4;
@@ -330,11 +338,11 @@ const schema = [
     color: var(--link);
     text-decoration-color: currentColor;
   }
-  /* On a narrow screen the marks have a line of their own under the whole row. They take no
-     width from it, so they do not push the numbers out, and the widest kind fits the page. */
+  /* On a narrow screen the marks have a line of their own under the whole row, and take no
+     width from it, so they do not push the numbers out. The widest kind sets their size: it
+     fits a phone, and leaves the numbers and the names their room on a wide page. */
   .dbk__marks {
-    --pitch: min(12px, 100cqi / var(--most));
-    position: relative;
+    --pitch: min(12px, 100cqi / var(--most), 420px / var(--most));
     display: flex;
     width: 0;
   }
@@ -367,10 +375,9 @@ const schema = [
     }
     .dbk__kind a {
       flex: none;
-      width: 132px;
+      width: 9.5em;
     }
     .dbk__marks {
-      --pitch: 12px;
       width: auto;
     }
     .dbk__table .dbk__number {

@@ -173,9 +173,9 @@ export const databases = {
     key: { engine: 'An engine', also: 'A product that connects through one' },
     columns: { kind: 'Kind', engines: 'Engines', also: 'Also connect', products: 'Products', example: 'For example' },
     facts: [
-      `Studio reads what you type as SQL on ${counted((e) => e.readsSql)} of the engines, and as the engine's own query language, commands or requests on the others.`,
+      `Studio reads what you type as SQL on ${counted((e) => e.readsSql)} of the engines. What the editor takes on the others is in the document each card links to.`,
       `${counted((e) => e.readOnly)} of the engines are read-only: their package has no code that writes.`,
-      `${counted((e) => e.untried)} of the cards below say what their package was not tried on yet, such as a hosted service or a paid edition.`,
+      `${counted((e) => e.notRun)} of the engines were not run against the vendor's own service yet. ${counted((e) => e.notMeasured.length > 0)} more cards name a service, a product or an edition that was not measured.`,
     ],
     elsewhere: 'Also of this kind:',
   },

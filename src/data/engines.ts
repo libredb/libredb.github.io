@@ -86,8 +86,8 @@ export interface Engine {
   readsSql: boolean;
   /** the package has no code that writes */
   readOnly: boolean;
-  /** the card names a service or an edition the package was not tried on, in either of its two sentences */
-  untried: boolean;
+  /** the services, products and editions its document names as not measured */
+  notMeasured: string[];
   /** what an MCP client may do: run statements, read the schema only, or nothing */
   mcp: 'statements' | 'schema' | 'none';
   /** the provider document's path in libredb-studio-plugins */
@@ -371,7 +371,7 @@ const cards: Engine[] = [...joinFacts(products, generated.engines as Facts[])].m
     notRun: e.notRunAgainst !== null,
     readsSql: e.readsSql,
     readOnly: e.writeReach === 'none',
-    untried: e.notRunAgainst !== null || e.notMeasured.length > 0,
+    notMeasured: e.notMeasured,
     mcp: e.mcp,
     document: e.document,
   };

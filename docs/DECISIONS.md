@@ -367,7 +367,7 @@ current numbers.
 - **`/databases` opens with a table of the kinds of system.**
   A product is counted under its own kind, not under the kind of the engine it connects through: TimescaleDB is time-series, its details are on PostgreSQL's card under SQL, and the Time-series section links there.
   The rows go by size and the sections keep their order: the table answers how much Studio reaches of a kind, and the sections are read in turn.
-  One hexagon is one product, and on a narrow screen the widest kind sets their size.
+  One hexagon is one product, and the widest kind sets their size.
 - **`/get-started` and `/faq` are real pages.** The footer links to
   `libredb.org/get-started` and `libredb.org/faq`, so leaving them 404 was not an
   option. Both are assembled **only** from claims already made elsewhere on the

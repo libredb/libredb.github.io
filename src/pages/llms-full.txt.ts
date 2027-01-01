@@ -105,6 +105,7 @@ ${relativeList()}
 ### Both by category
 
 A product is counted under its own category, which can differ from the category of the engine it connects through.
+LibreDB, the embedded store, is not counted.
 
 ${groupTable()}
 
