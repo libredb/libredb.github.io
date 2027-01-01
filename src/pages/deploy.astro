@@ -10,7 +10,7 @@ const groups = channelCategories
   .filter((g) => g.items.length > 0);
 
 // The four the homepage leads with, pulled out so someone who just wants to run
-// it does not have to read thirty-nine cards first.
+// it does not have to read every card first.
 const QUICK = ['docker-ghcr', 'npm', 'helm', 'homebrew'];
 const quick = QUICK.map((id) => channels.find((c) => c.id === id)).filter((c) => c !== undefined);
 
@@ -34,7 +34,7 @@ const schema = [
 <BaseLayout
   path="/deploy"
   title="Deploy"
-  description="Thirty-nine live ways to install LibreDB Studio — Docker, Helm, npx, Homebrew, Snap, winget, Chocolatey, Railway, Fly.io, DigitalOcean and more. Every channel listed here is published today."
+  description={`${channels.length} live ways to install LibreDB Studio: Docker, Helm, npx, Homebrew, Snap, winget, Chocolatey, Railway, Fly.io, DigitalOcean and more. Every channel listed here is published today.`}
   schema={schema}
 >
   <section class="dp" aria-labelledby="dp-title">
@@ -64,8 +64,8 @@ const schema = [
         <h2 class="dp__barh">Every live channel</h2>
         <p class="dp__barnote">
           <strong>{channels.length}</strong> published today, {automated} of them republished automatically on every
-          release. Channels that are submitted but not yet listed are deliberately absent — this page only shows an
-          install that works right now.
+          release. Catalogs other projects keep can offer an older release than the newest. Channels that are submitted
+          but not yet listed are deliberately absent.
         </p>
       </div>
 

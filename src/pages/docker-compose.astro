@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import composeYaml from '../data/docker-compose.example.yml?raw';
 import { composeGroups, composeQuickStart } from '../data/compose';
+import { channels } from '../data/deploy-channels';
 import { site } from '../lib/site';
 
 const rawUrl = `${site.url}/docker-compose.example.yml`;
@@ -176,7 +177,7 @@ const schema = [
       <div class="dc__links">
         <a class="dc__link" href={ghUrl} target="_blank" rel="noreferrer">View on GitHub ↗</a>
         <a class="dc__link" href={rawUrl}>Raw file</a>
-        <a class="dc__link" href="/deploy/">All thirty-nine install channels</a>
+        <a class="dc__link" href="/deploy/">All {channels.length} install channels</a>
         <a class="dc__link" href="/get-started/">Get started</a>
       </div>
     </div>

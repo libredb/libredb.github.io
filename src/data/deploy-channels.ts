@@ -2,17 +2,17 @@
  * Distribution channels for /deploy.
  *
  * SOURCE OF TRUTH: libredb-studio → distribution/channels.yaml (the "visibility
- * matrix"), rendered for humans in docs/CHANNELS.md. That file is generated;
+ * matrix"), rendered for humans in distribution/CHANNELS.md. That file is generated;
  * this one is transcribed from it.
  *
  * RULE: only `status: live` channels appear here. A channel that is `pending`
  * (submitted, not yet listed) or `deprecated` must never be shown — the page
- * would be promising an install that does not exist yet. As of the transcription
- * below (studio 0.18.2), channels.yaml holds 46 channels: 39 live, 6 pending,
- * 1 deprecated. The 39 live ones are all present.
+ * would be promising an install that does not exist yet. Transcribed from commit
+ * a96c20d66 of 2027-01-01, where channels.yaml holds 78 channels: 66 live,
+ * 11 pending, 1 deprecated. The 66 live ones are all present.
  *
  * When channels.yaml changes, re-transcribe rather than adding by hand — the
- * scorecard in docs/CHANNELS.md is the number to reconcile against.
+ * scorecard in distribution/CHANNELS.md is the number to reconcile against.
  */
 export type ChannelCategory =
   | 'registries-releases'
@@ -81,7 +81,7 @@ export const channelCategories: CategoryMeta[] = [
   {
     id: 'deploy-recipes',
     title: 'Deploy recipes',
-    tagline: 'A config file in the repository that a platform reads to deploy it for you.',
+    tagline: 'A file or an add-on we keep, which a platform or a tool reads to run Studio for you.',
   },
   {
     id: 'cloud-marketplaces',
@@ -112,7 +112,7 @@ export const channels: Channel[] = [
     automated: true,
   },
 
-  // --- containers (2 live) ---
+  // --- containers (3 live) ---
   {
     id: 'docker-ghcr',
     name: 'Docker image — GHCR',
@@ -133,8 +133,17 @@ export const channels: Channel[] = [
     note: 'A mirror for discoverability. GHCR above is the canonical registry.',
     automated: true,
   },
+  {
+    id: 'trueforge-containerforge',
+    name: 'TrueForge ContainerForge image',
+    category: 'containers',
+    platforms: ['Container'],
+    url: 'https://github.com/trueforge-org/containerforge/pkgs/container/libredb-studio',
+    note: 'An image TrueForge builds itself from the Linux tarball of our release. Not a mirror of ours: it runs without root and keeps its data under /config.',
+    automated: false,
+  },
 
-  // --- kubernetes (4 live) ---
+  // --- kubernetes (5 live) ---
   {
     id: 'helm',
     name: 'Helm chart',
@@ -172,8 +181,17 @@ export const channels: Channel[] = [
     note: 'A chart of its own in the ZopDev repository, served from helm.zop.dev. Not a copy of the libredb.org chart.',
     automated: false,
   },
+  {
+    id: 'truecharts',
+    name: 'TrueCharts',
+    category: 'kubernetes-operators',
+    platforms: ['Kubernetes'],
+    url: 'https://truecharts.org/charts/stable/libredb-studio/',
+    note: 'A chart of its own in the stable train of TrueCharts, built on their common library. Not a copy of the libredb.org chart.',
+    automated: false,
+  },
 
-  // --- package managers (6 live) ---
+  // --- package managers (7 live) ---
   {
     id: 'homebrew',
     name: 'Homebrew tap',
@@ -233,8 +251,17 @@ export const channels: Channel[] = [
     note: 'A signed Flatpak remote carrying org.libredb.Studio, repackaged from the official vendor build.',
     automated: false,
   },
+  {
+    id: 'omapak',
+    name: 'Omapak (Flatpak)',
+    category: 'package-managers',
+    platforms: ['Linux'],
+    url: 'https://omapak.org/apps/org.libredb.Studio',
+    note: 'A third-party Flatpak remote carrying org.libredb.Studio. It wraps the desktop AppImage of a release.',
+    automated: false,
+  },
 
-  // --- OS / desktop (3 live) ---
+  // --- OS / desktop (4 live) ---
   {
     id: 'appimage',
     name: 'Desktop app — AppImage & .deb',
@@ -262,8 +289,17 @@ export const channels: Channel[] = [
     note: 'The catalog AppImage Pool and Zap read. It resolves the latest release itself, so the listing follows every release without a submission.',
     automated: false,
   },
+  {
+    id: 'vscode-marketplace',
+    name: 'VS Code extension',
+    category: 'os-desktop',
+    platforms: ['Linux', 'macOS', 'Windows'],
+    url: 'https://marketplace.visualstudio.com/items?itemName=libredb.libredb-studio',
+    note: 'Studio inside Visual Studio Code, from the Visual Studio Marketplace. The extension has a version line of its own, apart from Studio’s.',
+    automated: false,
+  },
 
-  // --- PaaS catalogs (15 live) ---
+  // --- PaaS catalogs (36 live) ---
   {
     id: 'railway-template',
     name: 'Railway',
@@ -399,8 +435,197 @@ export const channels: Channel[] = [
     note: 'In the YunoHost app catalog. No container: it unpacks the standalone Linux tarball under systemd with its own Node 24.',
     automated: false,
   },
+  {
+    id: 'umbrel',
+    name: 'Umbrel App Store',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://apps.umbrel.com/app/libredb-studio',
+    note: 'In the official Umbrel App Store; installs on your own umbrelOS device.',
+    automated: false,
+  },
+  {
+    id: 'umbrel-community-store',
+    name: 'LibreDB store for Umbrel',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://github.com/libredb/umbrel-app-store',
+    note: 'A community app store you add to umbrelOS by its address. It is older than the listing in the official store.',
+    automated: false,
+  },
+  {
+    id: 'easypanel',
+    name: 'Easypanel',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://easypanel.io/templates/libredb-studio',
+    note: 'In the Easypanel template catalog.',
+    automated: false,
+  },
+  {
+    id: 'home-assistant',
+    name: 'Home Assistant',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://github.com/libredb/home-assistant-apps',
+    note: 'An app repository you add to Home Assistant by its address, so it is not in the built-in app store. Needs Home Assistant OS.',
+    automated: false,
+  },
+  {
+    id: 'runtipi-store',
+    name: 'LibreDB store for Runtipi',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://github.com/libredb/runtipi-appstore',
+    note: 'An app store you add to Runtipi by its address. The app is not in Runtipi’s own store.',
+    automated: false,
+  },
+  {
+    id: 'proxmox-community-scripts',
+    name: 'Proxmox VE Helper-Scripts',
+    category: 'paas-catalogs',
+    platforms: ['Linux'],
+    url: 'https://community-scripts.org/scripts/libredbstudio',
+    note: 'A community script that creates a Debian container on Proxmox VE and installs the .deb of the latest release in it. No container image is pulled.',
+    automated: false,
+  },
+  {
+    id: 'proxmenux',
+    name: 'ProxMenux',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://github.com/MacRimi/ProxMenux/blob/main/oci/catalog/apps/libredb-studio.json',
+    note: 'In the OCI catalog of ProxMenux, which runs the Docker Hub image on Proxmox VE. ProxMenux still marks the entry as not validated.',
+    automated: false,
+  },
+  {
+    id: 'icestore',
+    name: 'IceStore',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://icestore.app/app/libredb-studio/',
+    note: 'A third-party app store for ZimaOS, CasaOS and Homeio, with a template of its own.',
+    automated: false,
+  },
+  {
+    id: 'homelabarr',
+    name: 'HomelabARR CE',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://homelabarr.com/apps/libredb-studio',
+    note: 'In the HomelabARR CE app store, added by its maintainer.',
+    automated: false,
+  },
+  {
+    id: 'fygoos',
+    name: 'FygoOS App Center',
+    category: 'paas-catalogs',
+    platforms: ['Container'],
+    url: 'https://www.reddit.com/r/FygoOS/comments/1yxwpd4/fygoos_update_notes_20261231',
+    note: 'Announced in the FygoOS update notes of 31 December 2026, which the link opens. Who maintains the package and which version it installs are not published.',
+    automated: false,
+  },
+  {
+    id: 'hostim',
+    name: 'Hostim',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://hostim.dev/docs/templates/libredb-studio/',
+    note: 'A template Hostim keeps in its own catalog.',
+    automated: false,
+  },
+  {
+    id: 'weeny-cloud',
+    name: 'Weeny Cloud',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://weeny.cloud/recipes/libredb-studio',
+    note: 'A one-click app Weeny Cloud keeps itself, pinned to a release it has tested.',
+    automated: false,
+  },
+  {
+    id: 'pethost',
+    name: 'Pethost',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://pethost.dev/templates/libredb-studio/',
+    note: 'A template Pethost wrote for its own catalog, pinned to one release.',
+    automated: false,
+  },
+  {
+    id: 'levelrail',
+    name: 'Levelrail',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://levelrail.com/templates/libredb-studio/',
+    note: 'A template in the catalog that ships inside Levelrail, which marks it as listed, not verified.',
+    automated: false,
+  },
+  {
+    id: 'litepod',
+    name: 'LitePod',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://templates.litepod.sh/t/libredb-studio',
+    note: 'A template LitePod keeps in its own catalog.',
+    automated: false,
+  },
+  {
+    id: 'cloudgate',
+    name: 'Cloudgate',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://cgt.octabyte.io/templates/libredb-studio',
+    note: 'In Octabyte’s Cloudgate templates; installs on a server Cloudgate provides or on one you connect.',
+    automated: false,
+  },
+  {
+    id: 'noust',
+    name: 'Noust',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://noust.dev/recipes#libredb-studio',
+    note: 'A recipe that ships inside Noust and pins the image by its digest.',
+    automated: false,
+  },
+  {
+    id: 'xcloud',
+    name: 'xCloud',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://xcloud.host/libredb-studio-hosting/',
+    note: 'A one-click app xCloud keeps itself.',
+    automated: false,
+  },
+  {
+    id: 'nodion',
+    name: 'Nodion',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://www.nodion.com/en/deploy/libredb-studio/',
+    note: 'An application preset Nodion keeps itself.',
+    automated: false,
+  },
+  {
+    id: 'dawlify',
+    name: 'Dawlify',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://dawlify.com/templates/libredb-studio',
+    note: 'A template Dawlify keeps itself.',
+    automated: false,
+  },
+  {
+    id: 'zenith-hosting',
+    name: 'Zenith Hosting',
+    category: 'paas-catalogs',
+    platforms: ['Cloud'],
+    url: 'https://zenith.hosting/apps/libredb-studio',
+    note: 'A managed instance Zenith Hosting sells. Its page names no Studio version.',
+    automated: false,
+  },
 
-  // --- deploy recipes (3 live) ---
+  // --- deploy recipes (5 live) ---
   {
     id: 'fly-io',
     name: 'Fly.io',
@@ -426,6 +651,25 @@ export const channels: Channel[] = [
     platforms: ['Cloud'],
     url: 'https://github.com/libredb/libredb-studio/tree/main/deploy/koyeb',
     note: 'A deploy button in the repository README. It prefills no password and no working secret: you set JWT_SECRET (32+ characters) in the deploy form, or the instance stops at boot; the admin password is generated on first run and printed to the Koyeb runtime log.',
+    automated: false,
+  },
+  {
+    id: 'ddev-addon',
+    name: 'DDEV add-on',
+    category: 'deploy-recipes',
+    platforms: ['Container'],
+    url: 'https://addons.ddev.com/addons/libredb/ddev-libredb-studio',
+    command: 'ddev add-on get libredb/ddev-libredb-studio',
+    note: 'Adds Studio to a DDEV project, already connected to the project’s MySQL, MariaDB or PostgreSQL. Run ddev restart after it.',
+    automated: false,
+  },
+  {
+    id: 'devcontainer-feature',
+    name: 'Dev Container Feature',
+    category: 'deploy-recipes',
+    platforms: ['Container'],
+    url: 'https://github.com/libredb/devcontainer-features/tree/main/src/libredb-studio',
+    note: 'One line in devcontainer.json: ghcr.io/libredb/devcontainer-features/libredb-studio:1. It installs the newest release unless you name a version.',
     automated: false,
   },
 
@@ -467,3 +711,6 @@ export const channels: Channel[] = [
     automated: false,
   },
 ];
+
+/** Every channel in channels.yaml: the live ones above, and those pending or deprecated, which are never named. */
+export const inventoryTotal = channels.length + 11 + 1;
