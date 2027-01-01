@@ -122,6 +122,7 @@ describe('content integrity', () => {
       'coverImage',
       'tags',
       'publishedAt',
+      'updatedAt',
       'name',
       'picture',
       'value',
