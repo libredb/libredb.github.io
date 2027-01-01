@@ -63,6 +63,7 @@ const NOT_RUN = [
   /was not tried against (AWS)\./,
   /has not run against (Google's hosted Firestore)\./,
   /(SAP HANA Cloud) is not measured\./,
+  /an account in (Azure) has not been measured/,
 ];
 
 /**
@@ -75,12 +76,16 @@ const NOT_MEASURED = {
   consul: ['Consul Enterprise', 'a hosted Consul'],
   couchdb: ['IBM Cloudant'],
   dremio: ['Dremio Enterprise'],
+  graylog: ['Graylog Enterprise', 'Graylog Cloud'],
   greptimedb: ['GreptimeCloud'],
   harper: ["Harper's cloud"],
   hbase: ['the hosted HBase of a cloud'],
   hive: ['hosted services such as EMR, Dataproc and CDP'],
+  iceberg: ['AWS Glue', 'Amazon S3 Tables', 'Databricks', 'Snowflake Open Catalog', 'Cloudflare R2'],
   impala: ['hosted services such as CDP'],
   iotdb: ['TimechoDB'],
+  ldap: ["Microsoft's Active Directory"],
+  loki: ['Grafana Cloud'],
   meilisearch: ['Meilisearch Cloud'],
   nats: ['Synadia Cloud'],
   pulsar: ['hosted services'],
@@ -89,6 +94,8 @@ const NOT_MEASURED = {
   tdengine: ['the Enterprise edition', 'TDengine Cloud'],
   thethingsstack: ['The Things Stack Cloud', 'The Things Network'],
   timeplus: ['Timeplus Enterprise'],
+  typesense: ['Typesense Cloud'],
+  victorialogs: ['a hosted VictoriaLogs'],
 };
 
 /** A line that says what was not measured and names a service or an edition. */

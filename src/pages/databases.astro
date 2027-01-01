@@ -14,12 +14,15 @@ const BLURBS: Record<EngineCategory, string> = {
   Federated: 'One query across several underlying systems; the catalog is the federation.',
   Document: 'Collections and nested documents, with the grid flattening what it can.',
   'Key-value': 'Items reached by key, browsed by prefix or by level.',
+  Directory: 'Directory servers, browsed as a tree of entries and searched with filters, read and never written.',
   'Wide-column': 'Partition-and-clustering-key stores, where a scan is a decision, not a default.',
-  Graph: 'Nodes and relationships read in their own query language, and drawn as a graph beside the grid.',
+  Graph:
+    'Graph stores, each read in its own query language; nodes and relationships of Neo4j are drawn as a graph beside the grid.',
   Vector: "Collections of vectors and payloads, searched by similarity in the engine's own request format.",
   Search:
     'Index-first engines, queried through the SQL endpoint of the server or through one JSON request for its HTTP API.',
   'Time-series': 'Measurements over time, read in the SQL or the query language of the engine.',
+  Logs: 'Log stores, read by time in the query language of each, the newest lines first.',
   Streaming: 'Brokers and their messages, browsed and read rather than queried.',
   Industrial:
     'Plant-floor protocols read as they are published: an address space, a topic namespace or a register map.',

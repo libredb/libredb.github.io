@@ -102,6 +102,7 @@ describe('the limits a card must not leave out', () => {
       'Amazon Athena',
       'Amazon DynamoDB',
       'Amazon Redshift',
+      'Azure Storage',
       'Databricks',
       'Firestore',
       'Google Cloud Spanner',

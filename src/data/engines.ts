@@ -30,11 +30,13 @@ export const CATEGORIES = [
   'Federated',
   'Document',
   'Key-value',
+  'Directory',
   'Wide-column',
   'Graph',
   'Vector',
   'Search',
   'Time-series',
+  'Logs',
   'Streaming',
   'Industrial',
   'Network',
@@ -91,12 +93,21 @@ interface Card {
   /** as the package's own document names it, without the port */
   transport: string;
   desc?: string;
-  /** what its document says it never does, where the package has one call that is not a read and so is not read-only */
+  /** what its document says it never does, where the facts of its manifest do not say it */
   never?: string;
 }
 
 const CARDS: Record<string, Card> = {
+  activemq: {
+    transport: 'Jolokia over HTTP',
+    desc: 'The queues, topics, durable subscriptions and connections of an Apache ActiveMQ Classic broker, and the messages of a queue looked at by the broker’s own browse, with a selector and a limit. At such a look the broker takes expired messages out of the queue.',
+  },
+  artemis: {
+    transport: 'Jolokia over HTTP',
+    desc: 'The addresses, queues, consumers and connections of an Apache Artemis broker, and the messages of a queue looked at by the broker’s own browse, with a filter and a limit.',
+  },
   athena: { transport: 'Athena API over HTTPS' },
+  azurestorage: { transport: 'Blob, Table and Queue REST APIs' },
   bigquery: { transport: 'BigQuery REST API v2' },
   cassandra: { transport: 'CQL native protocol' },
   chirpstack: { transport: 'gRPC API' },
@@ -137,6 +148,7 @@ const CARDS: Record<string, Card> = {
   firestore: { transport: 'Firestore REST API v1' },
   gnmi: { transport: 'gNMI over gRPC' },
   googlesheets: { transport: 'Google Sheets API v4' },
+  graylog: { transport: 'HTTP API' },
   greptimedb: { transport: 'HTTP interface' },
   harper: { transport: 'Operations API over HTTP' },
   hbase: { transport: 'HBase REST server' },
@@ -148,6 +160,7 @@ const CARDS: Record<string, Card> = {
     transport: 'HiveServer2 Thrift',
     desc: 'Any Impala statement over its HiveServer2 Thrift service, by TCP or HTTP: databases with their tables, views and functions in the tree, SHOW CREATE as their source, and the plan of a query as the rows Impala answers.',
   },
+  iceberg: { transport: 'Iceberg REST catalog protocol', never: 'It reads no rows.' },
   ignite: { transport: 'Thin client protocol' },
   influxdb: {
     transport: 'HTTP query API v1',
@@ -168,8 +181,10 @@ const CARDS: Record<string, Card> = {
   iris: { transport: 'Web server API over HTTPS' },
   kafka: { transport: 'Kafka protocol' },
   kubernetes: { transport: 'Kubernetes API over HTTPS' },
+  ldap: { transport: 'LDAP version 3' },
   libredb: { transport: 'File on the Studio server' },
   libsql: { transport: 'Hrana over HTTP' },
+  loki: { transport: 'HTTP API' },
   manticore: { transport: 'SQL over HTTP' },
   meilisearch: { transport: 'HTTP API' },
   milvus: { transport: 'gRPC API', never: 'Read-only apart from Load and Release.' },
@@ -223,6 +238,7 @@ const CARDS: Record<string, Card> = {
   },
   spark: { transport: 'Spark Connect over gRPC' },
   sparkplug: { transport: 'Sparkplug B over MQTT 5.0' },
+  sparql: { transport: 'SPARQL 1.1 Protocol over HTTP', never: 'The package sends no update.' },
   sqlite: { transport: 'File on the Studio server' },
   surrealdb: { transport: 'gRPC service' },
   tdengine: { transport: 'WebSocket of taosAdapter' },
@@ -236,6 +252,8 @@ const CARDS: Record<string, Card> = {
     transport: 'Client REST protocol',
     desc: 'One query across the catalogs a Presto coordinator has: catalogs, schemas, tables and views in the tree, the edit of a view where the server prints whose rights it runs with, and the plan of a statement.',
   },
+  typesense: { transport: 'HTTP API' },
+  victorialogs: { transport: 'HTTP API' },
   weaviate: { transport: 'REST API and GraphQL' },
   zookeeper: { transport: 'ZooKeeper client protocol' },
 };
