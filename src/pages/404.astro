@@ -14,13 +14,9 @@ import { navLinks } from '../data/home';
       </p>
       <ul class="nf__links">
         <li><a href="/">Home</a></li>
-        {
-          navLinks.map((l) => (
-            <li>
-              <a href={`/${l.href}`}>{l.label}</a>
-            </li>
-          ))
-        }
+        {navLinks.map((l) => <li>
+          <a href={`/${l.href}`}>{l.label}</a>
+        </li>)}
         <li><a href="/blog/">Blog</a></li>
         <li><a href="/faq/">FAQ</a></li>
       </ul>

@@ -65,12 +65,8 @@ const schema = [
     <div class="u-wash pp__wash" aria-hidden="true"></div>
     <div class="pp__inner u-container">
       <p class="u-eyebrow">Legal</p>
-      <h1 class="pp__title" id="pp-title">
-        Privacy <span class="u-grad-brand">Policy</span>
-      </h1>
-      <p class="pp__meta">
-        Last updated <time datetime={UPDATED}>{updatedLabel}</time>
-      </p>
+      <h1 class="pp__title" id="pp-title">Privacy <span class="u-grad-brand">Policy</span></h1>
+      <p class="pp__meta">Last updated <time datetime={UPDATED}>{updatedLabel}</time></p>
 
       <div class="pp__body prose">
         <p>
@@ -87,19 +83,14 @@ const schema = [
           independently.
         </p>
         <dl class="pp__reg">
-          {
-            registrationRows.map((row) => (
-              <div class="pp__reg-row">
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))
-          }
+          {registrationRows.map((row) => <div class="pp__reg-row">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>)}
         </dl>
         <p>
-          Full company information is published at <a href={VENDOR.companyInfoUrl} target="_blank" rel="noreferrer"
-            >{VENDOR.url} ↗</a
-          >.
+          Full company information is published at
+          <a href={VENDOR.companyInfoUrl} target="_blank" rel="noreferrer">{VENDOR.url} ↗</a>.
         </p>
 
         <h2 id="collect">Information we collect</h2>
@@ -129,11 +120,9 @@ const schema = [
           <li>Referring URL</li>
         </ul>
         <p>
-          This data is processed by Meta under their <a
-            href="https://www.facebook.com/privacy/policy/"
-            target="_blank"
-            rel="noreferrer">Privacy Policy ↗</a
-          >. Meta Pixel is only loaded after you explicitly accept cookies.
+          This data is processed by Meta under their
+          <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noreferrer">Privacy Policy ↗</a>. Meta
+          Pixel is only loaded after you explicitly accept cookies.
         </p>
 
         <h3>YouTube videos</h3>
@@ -141,11 +130,9 @@ const schema = [
           Some pages show a video hosted on YouTube. The YouTube player is not loaded when the page opens. Only our own
           preview image is shown, and nothing is sent to YouTube. If you press play, the player loads from
           youtube-nocookie.com, and from then on Google may collect information such as your IP address, browser and
-          device details, and how you interact with the video. This is processed by Google under its <a
-            href="https://policies.google.com/privacy"
-            target="_blank"
-            rel="noreferrer">Privacy Policy ↗</a
-          >. If you do not press play, no data is shared with YouTube.
+          device details, and how you interact with the video. This is processed by Google under its
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy ↗</a>. If you do
+          not press play, no data is shared with YouTube.
         </p>
 
         <h3>Emails you send us</h3>
@@ -169,27 +156,21 @@ const schema = [
               </tr>
             </thead>
             <tbody>
-              {
-                cookies.map((c) => (
-                  <tr>
-                    <td>
-                      <code>{c.name}</code>
-                    </td>
-                    <td>{c.provider}</td>
-                    <td>{c.purpose}</td>
-                    <td>{c.duration}</td>
-                  </tr>
-                ))
-              }
+              {cookies.map((c) => <tr>
+                <td>
+                  <code>{c.name}</code>
+                </td>
+                <td>{c.provider}</td>
+                <td>{c.purpose}</td>
+                <td>{c.duration}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>
         <p class="pp__note">
-          We also store your cookie consent preference in <code>localStorage</code> (key: <code
-            >libredb-cookie-consent</code
-          >). This is not a cookie and is not sent to any server. Your theme preference is stored the same way, under <code
-            >libredb-theme</code
-          >.
+          We also store your cookie consent preference in <code>localStorage</code> (key:
+          <code>libredb-cookie-consent</code>). This is not a cookie and is not sent to any server. Your theme
+          preference is stored the same way, under <code>libredb-theme</code>.
         </p>
 
         <h2 id="choices">Your choices</h2>
@@ -199,8 +180,8 @@ const schema = [
             <strong>Accept</strong> — analytics cookies will be set, and Google Analytics and Meta Pixel will load.
           </li>
           <li>
-            <strong>Decline</strong> — no analytics cookies will be set, and neither Google Analytics nor Meta Pixel will
-            load.
+            <strong>Decline</strong> — no analytics cookies will be set, and neither Google Analytics nor Meta Pixel
+            will load.
           </li>
         </ul>
         <p>
@@ -210,15 +191,11 @@ const schema = [
 
         <h2 id="sharing">Data sharing</h2>
         <p>
-          If you accept analytics cookies, anonymized usage data is processed by Google Analytics under Google's <a
-            href="https://policies.google.com/privacy"
-            target="_blank"
-            rel="noreferrer">Privacy Policy ↗</a
-          >, and page-view data is sent to Meta by Meta Pixel under Meta's <a
-            href="https://www.facebook.com/privacy/policy/"
-            target="_blank"
-            rel="noreferrer">Privacy Policy ↗</a
-          >. We do not sell, rent, or share your personal data with any other third parties.
+          If you accept analytics cookies, anonymized usage data is processed by Google Analytics under Google's
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy ↗</a>, and
+          page-view data is sent to Meta by Meta Pixel under Meta's
+          <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noreferrer">Privacy Policy ↗</a>. We
+          do not sell, rent, or share your personal data with any other third parties.
         </p>
 
         <h2 id="retention">Data retention</h2>
@@ -230,13 +207,7 @@ const schema = [
         <h2 id="gdpr">Your rights under GDPR</h2>
         <p>If you are located in the European Economic Area (EEA), you have the following rights:</p>
         <ul>
-          {
-            gdprRights.map(([name, detail]) => (
-              <li>
-                <strong>{name}</strong> — {detail}
-              </li>
-            ))
-          }
+          {gdprRights.map(([name, detail]) => <li><strong>{name}</strong> — {detail}</li>)}
         </ul>
 
         <h2 id="children">Children's privacy</h2>
@@ -256,16 +227,12 @@ const schema = [
           controller:
         </p>
         <address class="pp__address">
-          {VENDOR.legalName}<br />
-          {VENDOR_ADDRESS_FULL}<br />
+          {VENDOR.legalName}<br /> {VENDOR_ADDRESS_FULL}<br />
           <a href={`mailto:${VENDOR.email}`}>{VENDOR.email}</a>
         </address>
         <p>
-          For anything about the software itself — bugs, features, questions — please open an issue on our <a
-            href={`${site.links.github}/issues`}
-            target="_blank"
-            rel="noreferrer">GitHub repository ↗</a
-          >.
+          For anything about the software itself — bugs, features, questions — please open an issue on our
+          <a href={`${site.links.github}/issues`} target="_blank" rel="noreferrer">GitHub repository ↗</a>.
         </p>
       </div>
     </div>

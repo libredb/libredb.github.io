@@ -43,14 +43,10 @@ const schema = [
         </div>
 
         <ul class="os2__grants">
-          {
-            licenceGrants.map((g) => (
-              <li>
-                <h3>{g.t}</h3>
-                <p>{g.d}</p>
-              </li>
-            ))
-          }
+          {licenceGrants.map((g) => <li>
+            <h3>{g.t}</h3>
+            <p>{g.d}</p>
+          </li>)}
         </ul>
 
         <p class="os2__fine">
@@ -77,18 +73,16 @@ const schema = [
         <div class="os2__tablewrap">
           <table class="os2__table">
             <thead>
-              <tr>{openSource.tableHead.map((h) => <th scope="col">{h}</th>)}</tr>
+              <tr>
+                {openSource.tableHead.map((h) => <th scope="col">{h}</th>)}
+              </tr>
             </thead>
             <tbody>
-              {
-                openSource.rows.map((r) => (
-                  <tr>
-                    <th scope="row">{r.cap}</th>
-                    <td class="os2__yes">{r.us}</td>
-                    <td class="os2__no">{r.them}</td>
-                  </tr>
-                ))
-              }
+              {openSource.rows.map((r) => <tr>
+                <th scope="row">{r.cap}</th>
+                <td class="os2__yes">{r.us}</td>
+                <td class="os2__no">{r.them}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>
@@ -106,17 +100,13 @@ const schema = [
         </div>
 
         <ul class="os2__ways">
-          {
-            contributing.map((c) => (
-              <li>
-                <h3>{c.t}</h3>
-                <p>{c.d}</p>
-                <a href={c.href} target="_blank" rel="noreferrer">
-                  {c.cta}
-                </a>
-              </li>
-            ))
-          }
+          {contributing.map((c) => <li>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+            <a href={c.href} target="_blank" rel="noreferrer">
+              {c.cta}
+            </a>
+          </li>)}
         </ul>
 
         <p class="os2__fine">

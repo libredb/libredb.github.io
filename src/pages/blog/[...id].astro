@@ -89,36 +89,26 @@ const schema = [
       </nav>
 
       <header class="post__head">
-        {
-          (tags.length > 0 || family) && (
-            <p class="post__tags">
-              {family && familyName && (
-                <a class="post__tag post__tag--engine" href={pagePath(`/blog/engine/${family}`)}>
-                  {familyName}
-                </a>
-              )}
-              {tags.map((t) => (
-                <span class="post__tag">{t.label}</span>
-              ))}
-            </p>
-          )
-        }
+        {(tags.length > 0 || family) && <p class="post__tags">
+          {family && familyName && <a class="post__tag post__tag--engine" href={pagePath(`/blog/engine/${family}`)}>
+            {familyName}
+          </a>}
+          {tags.map((t) => <span class="post__tag">{t.label}</span>)}
+        </p>}
         <h1 class="post__title">{title}</h1>
         <p class="post__lede">{description}</p>
         <p class="post__meta">
           <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>
           <span aria-hidden="true">·</span>
           <span>{`${minutes} min read`}</span>
-          {
-            author.name && (
+          {author.name && (
+            <>
               <>
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{author.name}</span>
-                </>
+                <span aria-hidden="true">·</span>
+                <span>{author.name}</span>
               </>
-            )
-          }
+            </>
+          )}
         </p>
       </header>
 
@@ -129,44 +119,35 @@ const schema = [
         <TableOfContents headings={headings} />
       </div>
 
-      {
-        others.length > 0 && (
-          <aside class="post__more" aria-label="Keep reading">
-            <p class="post__morelabel">{familyName ? `More on ${familyName}` : 'Keep reading'}</p>
-            <ul class="post__morelist">
-              {others.map((p) => (
-                <li>
-                  <a href={pagePath(`/blog/${p.id}`)}>
-                    <span class="post__moretitle">{p.data.title}</span>
-                    <span class="post__moredate">{formatDate(p.data.publishedAt)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )
-      }
+      {others.length > 0 && <aside class="post__more" aria-label="Keep reading">
+        <p class="post__morelabel">{familyName ? `More on ${familyName}` : 'Keep reading'}</p>
+        <ul class="post__morelist">
+          {others.map((p) => <li>
+            <a href={pagePath(`/blog/${p.id}`)}>
+              <span class="post__moretitle">{p.data.title}</span>
+              <span class="post__moredate">{formatDate(p.data.publishedAt)}</span>
+            </a>
+          </li>)}
+        </ul>
+      </aside>}
 
-      {
-        (prev || next) && (
-          <nav class="post__seq" aria-label={familyName ? `${familyName} posts in order` : 'Post navigation'}>
-            {prev ? (
-              <a class="post__seqlink post__seqlink--prev" href={pagePath(`/blog/${prev.id}`)} rel="prev">
-                <span class="post__seqdir">← Earlier</span>
-                <span class="post__seqtitle">{prev.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )}
-            {next && (
-              <a class="post__seqlink post__seqlink--next" href={pagePath(`/blog/${next.id}`)} rel="next">
-                <span class="post__seqdir">Later →</span>
-                <span class="post__seqtitle">{next.data.title}</span>
-              </a>
-            )}
-          </nav>
-        )
-      }
+      {(prev || next) && <nav
+        class="post__seq"
+        aria-label={familyName ? `${familyName} posts in order` : 'Post navigation'}
+      >
+        {prev ? (
+          <a class="post__seqlink post__seqlink--prev" href={pagePath(`/blog/${prev.id}`)} rel="prev">
+            <span class="post__seqdir">← Earlier</span>
+            <span class="post__seqtitle">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && <a class="post__seqlink post__seqlink--next" href={pagePath(`/blog/${next.id}`)} rel="next">
+          <span class="post__seqdir">Later →</span>
+          <span class="post__seqtitle">{next.data.title}</span>
+        </a>}
+      </nav>}
     </div>
   </article>
 </BaseLayout>

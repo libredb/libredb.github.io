@@ -98,17 +98,11 @@ const schema = [
 
       <header class="earc__head">
         <p class="u-eyebrow">{posts.length} posts</p>
-        <h1 class="earc__title" id="earc-title">
-          Writing on <span class="u-grad-brand">{name}</span>
-        </h1>
-        {
-          engineData && (
-            <p class="earc__intro">
-              {engineData.desc}
-              {engineData.not && <span class="earc__limit"> Where it stops: {engineData.not}</span>}
-            </p>
-          )
-        }
+        <h1 class="earc__title" id="earc-title">Writing on <span class="u-grad-brand">{name}</span></h1>
+        {engineData && <p class="earc__intro">
+          {engineData.desc}
+          {engineData.not && <span class="earc__limit"> Where it stops: {engineData.not}</span>}
+        </p>}
         <p class="earc__links">
           <a href={pagePath('/databases')}>{name} support in Studio →</a>
           <span aria-hidden="true">·</span>
@@ -119,23 +113,19 @@ const schema = [
       </header>
 
       <div class="earc__grid">
-        {posts.map((post) => <PostCard post={post} hideEngine />)}
+        {posts.map((post) => (
+          <PostCard post={post} hideEngine />
+        ))}
       </div>
 
-      {
-        others.length > 0 && (
-          <nav class="earc__others" aria-label="Other engines">
-            <p class="earc__otherslabel">Other engines</p>
-            <ul>
-              {others.map((o) => (
-                <li>
-                  <a href={pagePath(`/blog/engine/${o.id}`)}>{o.name}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      }
+      {others.length > 0 && <nav class="earc__others" aria-label="Other engines">
+        <p class="earc__otherslabel">Other engines</p>
+        <ul>
+          {others.map((o) => <li>
+            <a href={pagePath(`/blog/engine/${o.id}`)}>{o.name}</a>
+          </li>)}
+        </ul>
+      </nav>}
     </div>
   </section>
 </BaseLayout>

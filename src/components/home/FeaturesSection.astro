@@ -15,20 +15,16 @@ import Icon from '../common/Icon.astro';
     </div>
 
     <ul data-rv class="ft__grid">
-      {
-        features.map((f) => (
-          <li class="fcard">
-            <div class="fcard__top">
-              <span class="fcard__icon">
-                <Icon name={f.icon} />
-              </span>
-              <span class="fcard__n">{f.n}</span>
-            </div>
-            <h3 class="fcard__t">{f.t}</h3>
-            <p class="fcard__d">{f.d}</p>
-          </li>
-        ))
-      }
+      {features.map((f) => <li class="fcard">
+        <div class="fcard__top">
+          <span class="fcard__icon">
+            <Icon name={f.icon} />
+          </span>
+          <span class="fcard__n">{f.n}</span>
+        </div>
+        <h3 class="fcard__t">{f.t}</h3>
+        <p class="fcard__d">{f.d}</p>
+      </li>)}
     </ul>
   </div>
 </section>

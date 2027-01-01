@@ -52,9 +52,9 @@ const escaped = sample.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
         </div>
         <pre class="db__pre"><code set:html={escaped} /></pre>
         <p class="doc__fine">
-          <code>bun add @libredb/libredb</code> — ESM only, zero runtime dependencies, targeting Bun and Node 22+. Also on
-          <a href={meta.jsr} target="_blank" rel="noreferrer">JSR ↗</a> and any npm CDN, with a browser entry that imports
-          nothing from <code>node:</code>.
+          <code>bun add @libredb/libredb</code> — ESM only, zero runtime dependencies, targeting Bun and Node 22+. Also
+          on <a href={meta.jsr} target="_blank" rel="noreferrer">JSR ↗</a> and any npm CDN, with a browser entry that
+          imports nothing from <code>node:</code>.
         </p>
       </section>
 
@@ -65,14 +65,10 @@ const escaped = sample.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
           <h2 class="doc__h" id="arch-h">One core, three lenses</h2>
         </div>
         <ul class="doc__cards">
-          {
-            architecture.map((a) => (
-              <li class="doc__card">
-                <h3>{a.title}</h3>
-                <p>{a.detail}</p>
-              </li>
-            ))
-          }
+          {architecture.map((a) => <li class="doc__card">
+            <h3>{a.title}</h3>
+            <p>{a.detail}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -83,14 +79,10 @@ const escaped = sample.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
           <h2 class="doc__h" id="rel-h">Crash recovery you can check for yourself</h2>
         </div>
         <ul class="doc__cards">
-          {
-            reliability.map((r) => (
-              <li class="doc__card">
-                <h3>{r.title}</h3>
-                <p>{r.detail}</p>
-              </li>
-            ))
-          }
+          {reliability.map((r) => <li class="doc__card">
+            <h3>{r.title}</h3>
+            <p>{r.detail}</p>
+          </li>)}
         </ul>
         <p class="doc__fine">
           The precise durability contract and a walkthrough of the simulation harness are in the repository.
@@ -111,21 +103,22 @@ const escaped = sample.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
         <div class="db__fit">
           <section class="db__fitcol" aria-labelledby="for-h">
             <h3 class="db__fith" id="for-h">Reach for it when you want to</h3>
-            <ul>{fitFor.map((f) => <li>{f}</li>)}</ul>
+            <ul>
+              {fitFor.map((f) => <li>{f}</li>)}
+            </ul>
           </section>
           <section class="db__fitcol db__fitcol--not" aria-labelledby="not-h">
             <h3 class="db__fith" id="not-h">Do not use it yet when you need</h3>
-            <ul>{notFor.map((f) => <li>{f}</li>)}</ul>
+            <ul>
+              {notFor.map((f) => <li>{f}</li>)}
+            </ul>
           </section>
         </div>
         <p class="doc__fine">
-          <a href={meta.manifesto} target="_blank" rel="noreferrer">The manifesto ↗</a> · <a
-            href={meta.repo}
-            target="_blank"
-            rel="noreferrer">Source on GitHub ↗</a
-          > · <a href={meta.npm} target="_blank" rel="noreferrer">npm ↗</a> · <a href="/playground/"
-            >Run it in your browser →</a
-          >
+          <a href={meta.manifesto} target="_blank" rel="noreferrer">The manifesto ↗</a> ·
+          <a href={meta.repo} target="_blank" rel="noreferrer">Source on GitHub ↗</a> ·
+          <a href={meta.npm} target="_blank" rel="noreferrer">npm ↗</a> ·
+          <a href="/playground/">Run it in your browser →</a>
         </p>
       </section>
     </div>

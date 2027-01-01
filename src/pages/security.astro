@@ -32,9 +32,9 @@ const schema = [
       <p class="doc__intro">
         This page is written for the person looking for a reason to say no. The controls come first, and then the limits
         — because a reviewer who finds an undocumented limitation stops believing the documented controls too.
-        Everything below is what the project's own <a href={disclosure.href} target="_blank" rel="noreferrer"
-          >security policy</a
-        > says, in the same words it says it.
+        Everything below is what the project's own
+        <a href={disclosure.href} target="_blank" rel="noreferrer">security policy</a> says, in the same words it says
+        it.
       </p>
 
       <!-- Controls ----------------------------------------------------------- -->
@@ -44,19 +44,11 @@ const schema = [
           <h2 class="doc__h" id="ctl-h">What the application enforces</h2>
         </div>
         <ul class="doc__cards">
-          {
-            controls.map((c) => (
-              <li class="doc__card">
-                <h3>{c.control}</h3>
-                <p>{c.detail}</p>
-                {c.href && (
-                  <a href={c.href} target="_blank" rel="noreferrer">
-                    {c.linkLabel} ↗
-                  </a>
-                )}
-              </li>
-            ))
-          }
+          {controls.map((c) => <li class="doc__card">
+            <h3>{c.control}</h3>
+            <p>{c.detail}</p>
+            {c.href && <a href={c.href} target="_blank" rel="noreferrer"> {c.linkLabel} ↗ </a>}
+          </li>)}
         </ul>
       </section>
 
@@ -72,14 +64,10 @@ const schema = [
           </p>
         </div>
         <ol class="sec__limits">
-          {
-            limits.map((l) => (
-              <li>
-                <h3>{l.title}</h3>
-                <p>{l.detail}</p>
-              </li>
-            ))
-          }
+          {limits.map((l) => <li>
+            <h3>{l.title}</h3>
+            <p>{l.detail}</p>
+          </li>)}
         </ol>
       </section>
 

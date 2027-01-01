@@ -26,28 +26,20 @@ const commands = deploy.tabs.filter((t): t is CommandTab => 'command' in t);
       </p>
 
       <ol class="gs__steps">
-        {
-          how.steps.map((s) => (
-            <li class="gs__step">
-              <p class="gs__n">{s.n}</p>
-              <h2 class="gs__stept">{s.t}</h2>
-              <p class="gs__stepd">{s.d}</p>
-            </li>
-          ))
-        }
+        {how.steps.map((s) => <li class="gs__step">
+          <p class="gs__n">{s.n}</p>
+          <h2 class="gs__stept">{s.t}</h2>
+          <p class="gs__stepd">{s.d}</p>
+        </li>)}
       </ol>
 
       <h2 class="gs__h2" id="gs-commands">Pick an install channel</h2>
       <div class="gs__cmds">
-        {
-          commands.map((t) => (
-            <div class="gs__cmd">
-              <p class="gs__cmdlabel">{t.label}</p>
-              <CopyBox command={t.command} label={`Copy the ${t.label} command`} />
-              <p class="gs__cmdnote">{t.note}</p>
-            </div>
-          ))
-        }
+        {commands.map((t) => <div class="gs__cmd">
+          <p class="gs__cmdlabel">{t.label}</p>
+          <CopyBox command={t.command} label={`Copy the ${t.label} command`} />
+          <p class="gs__cmdnote">{t.note}</p>
+        </div>)}
       </div>
 
       <p class="gs__more">

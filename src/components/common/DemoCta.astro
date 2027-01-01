@@ -42,26 +42,20 @@ const rows = [
 
   <div class="dcta__panel" id={panelId} data-demo-cta-panel hidden>
     <ul class="dcta__rows">
-      {
-        rows.map(({ column, value }) => (
-          <li>
-            <button
-              type="button"
-              class="dcta__row"
-              data-copy={value}
-              data-copy-flash
-              aria-label={`Copy the demo ${column} ${value}`}
-            >
-              <span class="dcta__col">{column}</span>
-              <span class="dcta__value">{value}</span>
+      {rows.map(({ column, value }) => <li>
+        <button
+          type="button"
+          class="dcta__row"
+          data-copy={value}
+          data-copy-flash
+          aria-label={`Copy the demo ${column} ${value}`}
+        >
+          <span class="dcta__col">{column}</span>
+          <span class="dcta__value">{value}</span>
 
-              <span class="dcta__hint" aria-hidden="true">
-                ⧉
-              </span>
-            </button>
-          </li>
-        ))
-      }
+          <span class="dcta__hint" aria-hidden="true"> ⧉ </span>
+        </button>
+      </li>)}
     </ul>
 
     <p class="dcta__note">{demoAccount.note}</p>

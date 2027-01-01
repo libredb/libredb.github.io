@@ -56,24 +56,18 @@ const schema = [
           <p class="doc__lead">{p.rolesHead.lead}</p>
         </div>
         <ul class="cs__roles">
-          {
-            roles.map((r) => (
-              <li>
-                <h3>{r.role}</h3>
-                <p class="cs__def">{r.definition}</p>
-                <ul class="cs__members" aria-label={`${r.role}: members`}>
-                  {r.members.map((m) => (
-                    <li>
-                      <a href={`https://github.com/${m}`} target="_blank" rel="noreferrer">
-                        {m}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <p class="cs__enf">{r.enforcement}</p>
-              </li>
-            ))
-          }
+          {roles.map((r) => <li>
+            <h3>{r.role}</h3>
+            <p class="cs__def">{r.definition}</p>
+            <ul class="cs__members" aria-label={`${r.role}: members`}>
+              {r.members.map((m) => <li>
+                <a href={`https://github.com/${m}`} target="_blank" rel="noreferrer">
+                  {m}
+                </a>
+              </li>)}
+            </ul>
+            <p class="cs__enf">{r.enforcement}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -84,14 +78,10 @@ const schema = [
           <h2 class="doc__h" id="pr-h">{p.processHead.headline}</h2>
         </div>
         <ul class="doc__cards">
-          {
-            p.process.map((s) => (
-              <li class="doc__card">
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
-              </li>
-            ))
-          }
+          {p.process.map((s) => <li class="doc__card">
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -114,28 +104,20 @@ const schema = [
            no line break may fall immediately before the comma or inside a link
            label, because HTML collapses a newline to a space and the sentence
            would render as "SignPath.io , certificate by". ------------------- -->
-      {
-        SIGNING_ACTIVE && (
-          <section class="doc__block" aria-labelledby="at-h">
-            <div class="doc__head">
-              <p class="doc__kicker">{p.attributionHead.kicker}</p>
-              <h2 class="doc__h" id="at-h">
-                {p.attributionHead.headline}
-              </h2>
-            </div>
-            <p class="cs__attr">
-              Free code signing provided by{' '}
-              <a href={ATTRIBUTION_LINKS['SignPath.io']} target="_blank" rel="noreferrer">
-                SignPath.io
-              </a>
-              , certificate by{' '}
-              <a href={ATTRIBUTION_LINKS['SignPath Foundation']} target="_blank" rel="noreferrer">
-                SignPath Foundation
-              </a>
-            </p>
-          </section>
-        )
-      }
+      {SIGNING_ACTIVE && <section class="doc__block" aria-labelledby="at-h">
+        <div class="doc__head">
+          <p class="doc__kicker">{p.attributionHead.kicker}</p>
+          <h2 class="doc__h" id="at-h">
+            {p.attributionHead.headline}
+          </h2>
+        </div>
+        <p class="cs__attr">
+          Free code signing provided by{' '}
+          <a href={ATTRIBUTION_LINKS['SignPath.io']} target="_blank" rel="noreferrer"> SignPath.io </a>
+          , certificate by{' '}
+          <a href={ATTRIBUTION_LINKS['SignPath Foundation']} target="_blank" rel="noreferrer"> SignPath Foundation </a>
+        </p>
+      </section>}
     </div>
   </section>
 </BaseLayout>

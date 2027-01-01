@@ -74,17 +74,16 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
           <a class="plat__play" href={tour.youtube} target="_blank" rel="noreferrer" data-yt-play>
             <img src={tour.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
             <span class="plat__playbtn" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30"
-                ><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg
-              >
+              <svg viewBox="0 0 24 24" width="30" height="30">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor"></path>
+              </svg>
             </span>
             <span class="u-visually-hidden">Play {tour.title} (loads the YouTube player)</span>
           </a>
         </div>
         <p class="plat__yt">
-          The player loads from YouTube when you press play. <a href={tour.youtube} target="_blank" rel="noreferrer"
-            >Watch on YouTube ↗</a
-          >
+          The player loads from YouTube when you press play.
+          <a href={tour.youtube} target="_blank" rel="noreferrer">Watch on YouTube ↗</a>
         </p>
       </section>
 
@@ -99,14 +98,10 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
           </p>
         </div>
         <ul class="doc__cards">
-          {
-            capabilities.map((c) => (
-              <li class="doc__card">
-                <h3>{c.name}</h3>
-                <p>{c.detail}</p>
-              </li>
-            ))
-          }
+          {capabilities.map((c) => <li class="doc__card">
+            <h3>{c.name}</h3>
+            <p>{c.detail}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -117,14 +112,10 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
           <h2 class="doc__h" id="lim-h">What to know up front</h2>
         </div>
         <dl class="doc__defs">
-          {
-            limits.map((l) => (
-              <div class="doc__def">
-                <dt>{l.term}</dt>
-                <dd>{l.detail}</dd>
-              </div>
-            ))
-          }
+          {limits.map((l) => <div class="doc__def">
+            <dt>{l.term}</dt>
+            <dd>{l.detail}</dd>
+          </div>)}
         </dl>
       </section>
 
@@ -140,16 +131,12 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
           </p>
         </div>
         <div class="plat__tiers">
-          {
-            tiers.map((t) => (
-              <article class="plat__tier">
-                <h3>{t.tier}</h3>
-                <p class="plat__tierline">{t.line}</p>
-                <p class="plat__tierdetail">{t.detail}</p>
-                <a href={t.href}>{t.cta}</a>
-              </article>
-            ))
-          }
+          {tiers.map((t) => <article class="plat__tier">
+            <h3>{t.tier}</h3>
+            <p class="plat__tierline">{t.line}</p>
+            <p class="plat__tierdetail">{t.detail}</p>
+            <a href={t.href}>{t.cta}</a>
+          </article>)}
         </div>
       </section>
 
@@ -165,15 +152,11 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
           <fieldset class="wl__licence">
             <legend>Which licence do you need?</legend>
             <div class="wl__choices">
-              {
-                offer.choices.map((c, i) => (
-                  <label class="wl__choice">
-                    <input type="radio" name="Licence" value={c.value} checked={i === 0} required />
-                    <span class="wl__choice-label">{c.label}</span>
-                    <span class="wl__choice-note">{c.note}</span>
-                  </label>
-                ))
-              }
+              {offer.choices.map((c, i) => <label class="wl__choice">
+                <input type="radio" name="Licence" value={c.value} checked={i === 0} required />
+                <span class="wl__choice-label">{c.label}</span>
+                <span class="wl__choice-note">{c.note}</span>
+              </label>)}
             </div>
           </fieldset>
           <div class="wl__grid">
@@ -227,7 +210,8 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
               <textarea
                 name="Use case"
                 rows="4"
-                placeholder="Who needs access to what, and what you have to prove to whom."></textarea>
+                placeholder="Who needs access to what, and what you have to prove to whom."
+              ></textarea>
             </label>
           </div>
           <div class="wl__foot">
@@ -238,11 +222,10 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(contact.sub
             </p>
           </div>
           <p class="wl__status" role="status" data-waitlist-status hidden>
-            Your email app should now be open with the message ready — just press send. If nothing opened, write to <a
-              href={mailto}>{contact.email}</a
-            > with the details above, or <button type="button" class="wl__copy" data-waitlist-copy
-              >copy the message</button
-            > and paste it into any email.
+            Your email app should now be open with the message ready — just press send. If nothing opened, write to
+            <a href={mailto}>{contact.email}</a> with the details above, or
+            <button type="button" class="wl__copy" data-waitlist-copy>copy the message</button> and paste it into any
+            email.
           </p>
         </form>
       </section>

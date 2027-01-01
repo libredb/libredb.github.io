@@ -34,17 +34,13 @@ const schema = [
       </p>
 
       <dl class="faq__list">
-        {
-          faq.map((f, i) => (
-            <div class="faq__item">
-              <dt class="faq__q">
-                <span class="faq__n">{String(i + 1).padStart(2, '0')}</span>
-                {f.q}
-              </dt>
-              <dd class="faq__a">{f.a}</dd>
-            </div>
-          ))
-        }
+        {faq.map((f, i) => <div class="faq__item">
+          <dt class="faq__q">
+            <span class="faq__n">{String(i + 1).padStart(2, '0')}</span>
+            {f.q}
+          </dt>
+          <dd class="faq__a">{f.a}</dd>
+        </div>)}
       </dl>
 
       <p class="faq__more">

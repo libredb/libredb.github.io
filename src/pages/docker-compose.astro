@@ -72,11 +72,10 @@ const schema = [
         The whole compose file, <span class="u-grad-brand">nothing to assemble</span>
       </h1>
       <p class="dc__intro">
-        One service, the published <code>ghcr.io</code> image, and the variables most deployments touch — active ones set,
-        rarely-used ones sitting commented where you can find them. It is the file that lives in the repository, with a few
-        comments corrected where they were wrong for this release; this page just saves you the clone. Studio reads more than
-        the file lists; the full set is in
-        <a href={envExampleUrl}><code>.env.example</code></a>.
+        One service, the published <code>ghcr.io</code> image, and the variables most deployments touch — active ones
+        set, rarely-used ones sitting commented where you can find them. It is the file that lives in the repository,
+        with a few comments corrected where they were wrong for this release; this page just saves you the clone. Studio
+        reads more than the file lists; the full set is in <a href={envExampleUrl}><code>.env.example</code></a>.
       </p>
 
       <!-- Quick start ------------------------------------------------------ -->
@@ -92,30 +91,32 @@ const schema = [
             type="button"
             class="dc__copy"
             data-copy={composeQuickStart}
-            aria-label="Copy the quick start commands">copy</button
+            aria-label="Copy the quick start commands"
           >
+            copy
+          </button>
         </div>
         <pre class="dc__pre dc__pre--sh"><code>{composeQuickStart}</code></pre>
       </div>
       <p class="dc__after">
-        Studio is now on <code>http://localhost:3000</code>. Sign in with <code>admin@libredb.org</code> and the password
-        you just wrote, then point it at a database on the same network.
+        Studio is now on <code>http://localhost:3000</code>. Sign in with <code>admin@libredb.org</code> and the
+        password you just wrote, then point it at a database on the same network.
       </p>
 
       <!-- The file --------------------------------------------------------- -->
       <h2 class="dc__h2" id="dc-file">The full file</h2>
       <p class="dc__lede">
-        <code>docker-compose.example.yml</code> — {lineCount} lines. Read the comments; they carry the parts that are easy
-        to get wrong.
+        <code>docker-compose.example.yml</code> — {lineCount} lines. Read the comments; they carry the parts that are
+        easy to get wrong.
       </p>
       <div class="dc__box">
         <div class="dc__boxbar">
           <span class="dc__boxname">docker-compose.example.yml</span>
           <div class="dc__boxacts">
             <a class="dc__dl" href="/docker-compose.example.yml" download="docker-compose.yml">download</a>
-            <button type="button" class="dc__copy" data-copy={composeYaml} aria-label="Copy the whole compose file"
-              >copy</button
-            >
+            <button type="button" class="dc__copy" data-copy={composeYaml} aria-label="Copy the whole compose file">
+              copy
+            </button>
           </div>
         </div>
         <pre class="dc__pre dc__pre--tall"><code set:html={highlighted} /></pre>
@@ -124,51 +125,45 @@ const schema = [
       <!-- Environment reference -------------------------------------------- -->
       <h2 class="dc__h2" id="dc-env">Every variable the file sets or lists</h2>
       <p class="dc__lede">
-        Grouped as the file groups them. This is a subset of what Studio reads; <a href={envExampleUrl}
-          ><code>.env.example</code></a
-        > documents the rest. <strong>Set</strong> means the line ships uncommented and is already in force;
-        <strong>commented</strong> means it is there for you to uncomment. Secrets come from <code>.env</code> through
-        <code>{'${VAR}'}</code> interpolation and are never written into the compose file.
+        Grouped as the file groups them. This is a subset of what Studio reads;
+        <a href={envExampleUrl}><code>.env.example</code></a> documents the rest. <strong>Set</strong> means the line
+        ships uncommented and is already in force; <strong>commented</strong> means it is there for you to uncomment.
+        Secrets come from <code>.env</code> through <code>{'${VAR}'}</code> interpolation and are never written into the
+        compose file.
       </p>
 
-      {
-        composeGroups.map((g) => (
-          <section class="dc__grp" aria-labelledby={`env-${g.id}`}>
-            <h3 class="dc__grph" id={`env-${g.id}`}>
-              {g.title}
-            </h3>
-            <p class="dc__grpnote">{g.note}</p>
-            <div class="dc__tw">
-              <table class="dc__table">
-                <thead>
-                  <tr>
-                    <th scope="col">Variable</th>
-                    <th scope="col">Default</th>
-                    <th scope="col">In the file</th>
-                    <th scope="col">What it does</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {g.vars.map((v) => (
-                    <tr>
-                      <th scope="row">
-                        <code>{v.name}</code>
-                      </th>
-                      <td class="dc__def">{v.def}</td>
-                      <td>
-                        <span class="dc__state" data-state={v.state}>
-                          {v.state === 'active' ? 'set' : 'commented'}
-                        </span>
-                      </td>
-                      <td class="dc__desc">{v.desc}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ))
-      }
+      {composeGroups.map((g) => <section class="dc__grp" aria-labelledby={`env-${g.id}`}>
+        <h3 class="dc__grph" id={`env-${g.id}`}>
+          {g.title}
+        </h3>
+        <p class="dc__grpnote">{g.note}</p>
+        <div class="dc__tw">
+          <table class="dc__table">
+            <thead>
+              <tr>
+                <th scope="col">Variable</th>
+                <th scope="col">Default</th>
+                <th scope="col">In the file</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.vars.map((v) => <tr>
+                <th scope="row">
+                  <code>{v.name}</code>
+                </th>
+                <td class="dc__def">{v.def}</td>
+                <td>
+                  <span class="dc__state" data-state={v.state}>
+                    {v.state === 'active' ? 'set' : 'commented'}
+                  </span>
+                </td>
+                <td class="dc__desc">{v.desc}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>)}
 
       <!-- Onward ----------------------------------------------------------- -->
       <div class="dc__links">

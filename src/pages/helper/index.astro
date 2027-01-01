@@ -60,9 +60,7 @@ const schema = [
     <div class="u-wash guide__wash" aria-hidden="true"></div>
     <div class="guide__inner u-container">
       <p class="u-eyebrow">Installation guide</p>
-      <h1 class="guide__title" id="guide-title">
-        One page, <span class="u-grad-brand">every way in</span>
-      </h1>
+      <h1 class="guide__title" id="guide-title">One page, <span class="u-grad-brand">every way in</span></h1>
       <p class="guide__intro">
         Someone installed LibreDB Studio on each of these platforms, wrote down what actually happened, and
         screenshotted it. That is the whole guide: the install routes, a walkthrough of the application, every setting
@@ -74,17 +72,11 @@ const schema = [
         <div class="guide__nowhead">
           <p class="guide__kicker">Latest guide</p>
           <h2 class="guide__h">Version {current.version}</h2>
-          <p class="guide__meta">
-            Published {current.published} · {current.size} · 13 languages
-          </p>
-          {
-            behind && (
-              <p class="guide__meta">
-                It describes {current.version}. The current release is {site.version}, and no guide covers it yet, so
-                some steps and screens may differ.
-              </p>
-            )
-          }
+          <p class="guide__meta">Published {current.published} · {current.size} · 13 languages</p>
+          {behind && <p class="guide__meta">
+            It describes {current.version}. The current release is {site.version}, and no guide covers it yet, so some
+            steps and screens may differ.
+          </p>}
         </div>
         <div class="guide__actions">
           <a class="guide__cta" href={current.href}>Open the guide</a>
@@ -108,24 +100,20 @@ const schema = [
           matches it, rather than a newer page describing something you do not have.
         </p>
         <ul class="guide__list">
-          {
-            guides.map((g) => (
-              <li class="guide__item">
-                <a class="guide__link" href={g.href}>
-                  {g.version}
-                </a>
-                <span class="guide__when">{g.published}</span>
-                <span class="guide__size">{g.size}</span>
-                {g.latest && <span class="guide__badge">latest</span>}
-              </li>
-            ))
-          }
+          {guides.map((g) => <li class="guide__item">
+            <a class="guide__link" href={g.href}>
+              {g.version}
+            </a>
+            <span class="guide__when">{g.published}</span>
+            <span class="guide__size">{g.size}</span>
+            {g.latest && <span class="guide__badge">latest</span>}
+          </li>)}
         </ul>
       </section>
 
       <p class="guide__more">
-        Installing rather than reading? <a href={pagePath('/get-started')}>Get started</a> has the short path, and the provider
-        documentation lives in the repository.
+        Installing rather than reading? <a href={pagePath('/get-started')}>Get started</a> has the short path, and the
+        provider documentation lives in the repository.
         <a href={site.links.docs} target="_blank" rel="noreferrer">Read the docs ↗</a>
       </p>
     </div>

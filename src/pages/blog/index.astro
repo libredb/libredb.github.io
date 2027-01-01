@@ -39,45 +39,35 @@ const archives = [...engineArchives(posts).entries()]
           <span aria-hidden="true">·</span>
           <a href={site.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
         </p>
-        {
-          archives.length > 0 && (
-            <nav class="blog__engines" aria-label="Posts by engine">
-              <p class="blog__engineslabel">By engine</p>
-              <ul>
-                {archives.map((e) => (
-                  <li>
-                    <a href={pagePath(`/blog/engine/${e.id}`)}>
-                      {e.name}
-                      <span class="blog__enginecount">{e.n}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
+        {archives.length > 0 && <nav class="blog__engines" aria-label="Posts by engine">
+          <p class="blog__engineslabel">By engine</p>
+          <ul>
+            {archives.map((e) => <li>
+              <a href={pagePath(`/blog/engine/${e.id}`)}>
+                {e.name}
+                <span class="blog__enginecount">{e.n}</span>
+              </a>
+            </li>)}
+          </ul>
+        </nav>}
       </header>
 
-      {
-        posts.length === 0 ? (
-          <div class="blog__empty">
-            <p class="blog__emptytitle">No posts published yet</p>
-            <p class="blog__emptybody">
-              The first write-up is being drafted. In the meantime the architecture notes live in the repository's docs
-              folder.
-            </p>
-            <a class="blog__emptycta" href={site.links.docs} target="_blank" rel="noreferrer">
-              Read the docs ↗
-            </a>
-          </div>
-        ) : (
-          <div class="blog__grid">
-            {posts.map((post, i) => (
-              <PostCard post={post} featured={i === 0} />
-            ))}
-          </div>
-        )
-      }
+      {posts.length === 0 ? (
+        <div class="blog__empty">
+          <p class="blog__emptytitle">No posts published yet</p>
+          <p class="blog__emptybody">
+            The first write-up is being drafted. In the meantime the architecture notes live in the repository's docs
+            folder.
+          </p>
+          <a class="blog__emptycta" href={site.links.docs} target="_blank" rel="noreferrer"> Read the docs ↗ </a>
+        </div>
+      ) : (
+        <div class="blog__grid">
+          {posts.map((post, i) => (
+            <PostCard post={post} featured={i === 0} />
+          ))}
+        </div>
+      )}
     </div>
   </section>
 </BaseLayout>

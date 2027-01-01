@@ -69,81 +69,67 @@ const schema = [
     <div class="u-wash dbp__wash" aria-hidden="true"></div>
     <div class="dbp__inner u-container">
       <p class="u-eyebrow">{databases.eyebrow}</p>
-      <h1 class="dbp__title" id="dbp-title">
-        One interface. <span class="u-grad-data">Different engines.</span>
-      </h1>
+      <h1 class="dbp__title" id="dbp-title">One interface. <span class="u-grad-data">Different engines.</span></h1>
       <p class="dbp__intro">{databases.intro}</p>
 
       <ul class="dbp__counts">
-        {
-          groups.map((g) => (
-            <li>
-              <a href={`#cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`}>
-                <span class="dbp__count">{String(g.counted).padStart(2, '0')}</span>
-                {g.cat}
-                {g.embedded.length > 0 && ` + ${g.embedded.join(', ')}`}
-              </a>
-            </li>
-          ))
-        }
+        {groups.map((g) => <li>
+          <a href={`#cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`}>
+            <span class="dbp__count">{String(g.counted).padStart(2, '0')}</span>
+            {g.cat}
+            {g.embedded.length > 0 && ` + ${g.embedded.join(', ')}`}
+          </a>
+        </li>)}
       </ul>
 
-      {
-        groups.map((g) => {
-          const anchor = `cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`;
-          return (
-            <section class="dbp__group" id={anchor} aria-labelledby={`${anchor}-h`}>
-              <div class="dbp__grouphead">
-                <h2 class="dbp__groupname" id={`${anchor}-h`}>
-                  {g.cat}
-                </h2>
-                <p class="dbp__groupblurb">{g.blurb}</p>
+      {groups.map((g) => {
+        const anchor = `cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`;
+        return <section class="dbp__group" id={anchor} aria-labelledby={`${anchor}-h`}>
+          <div class="dbp__grouphead">
+            <h2 class="dbp__groupname" id={`${anchor}-h`}>
+              {g.cat}
+            </h2>
+            <p class="dbp__groupblurb">{g.blurb}</p>
+          </div>
+
+          <ul class="dbp__list">
+            {g.items.map((e) => <li class="dbp__engine">
+              <div class="dbp__id">
+                <span class="dbp__plate">
+                  <img src={e.logo} alt="" width="28" height="28" loading="lazy" decoding="async" />
+                </span>
+                <h3 class="dbp__name">{e.name}</h3>
               </div>
 
-              <ul class="dbp__list">
-                {g.items.map((e) => (
-                  <li class="dbp__engine">
-                    <div class="dbp__id">
-                      <span class="dbp__plate">
-                        <img src={e.logo} alt="" width="28" height="28" loading="lazy" decoding="async" />
-                      </span>
-                      <h3 class="dbp__name">{e.name}</h3>
-                    </div>
+              <p class="dbp__desc">{e.desc}</p>
 
-                    <p class="dbp__desc">{e.desc}</p>
+              <dl class="dbp__specs">
+                <div>
+                  <dt>Transport</dt>
+                  <dd>{e.tr}</dd>
+                </div>
+                <div>
+                  <dt>Reference</dt>
+                  <dd>
+                    <a href={engineDocument(e)} target="_blank" rel="noreferrer">
+                      {e.document}
+                    </a>
+                  </dd>
+                </div>
+                {e.relatives.length > 0 && <div>
+                  <dt>Also connects</dt>
+                  <dd>{e.relatives.map((r) => `${r.product} ${r.versions.join(', ')}`).join(' · ')}</dd>
+                </div>}
+              </dl>
 
-                    <dl class="dbp__specs">
-                      <div>
-                        <dt>Transport</dt>
-                        <dd>{e.tr}</dd>
-                      </div>
-                      <div>
-                        <dt>Reference</dt>
-                        <dd>
-                          <a href={engineDocument(e)} target="_blank" rel="noreferrer">
-                            {e.document}
-                          </a>
-                        </dd>
-                      </div>
-                      {e.relatives.length > 0 && (
-                        <div>
-                          <dt>Also connects</dt>
-                          <dd>{e.relatives.map((r) => `${r.product} ${r.versions.join(', ')}`).join(' · ')}</dd>
-                        </div>
-                      )}
-                    </dl>
-
-                    <p class="dbp__not">
-                      <span class="dbp__notlabel">Does not do</span>
-                      {e.not}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })
-      }
+              <p class="dbp__not">
+                <span class="dbp__notlabel">Does not do</span>
+                {e.not}
+              </p>
+            </li>)}
+          </ul>
+        </section>;
+      })}
 
       <p class="dbp__foot">
         {databases.notDoNote}
