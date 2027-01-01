@@ -8,11 +8,15 @@ import { connectableCount, externalEngines, groups, relatives } from '../src/dat
 const { document } = parseHTML(readFileSync('dist/databases/index.html', 'utf8'));
 
 const textOf = (element: Element | null) => element!.textContent.replace(/\s+/g, ' ').trim();
+const productsOf = (kind: string) => catalog.products.filter((p) => p.category === kind && p.engine !== 'libredb');
+const titlesOf = (row: Element, mark: string) =>
+  [...row.querySelectorAll(`.dbk__hex--${mark}`)].map((hex) => hex.getAttribute('title'));
 const rows = [...document.querySelectorAll('.dbk__table tbody tr')].map((row) => ({
   kind: textOf(row.querySelector('th a')),
   section: row.querySelector('th a')!.getAttribute('href')!.slice(1),
   numbers: [...row.querySelectorAll('.dbk__number')].map((cell) => Number(cell.textContent)),
   examples: textOf(row.querySelector('.dbk__example')).split(', '),
+  marks: { engine: titlesOf(row, 'engine'), also: titlesOf(row, 'also') },
 }));
 const sum = (column: number) => rows.reduce((total, row) => total + row.numbers[column]!, 0);
 
@@ -21,6 +25,7 @@ describe('the table /databases opens with', () => {
     expect<string[]>(rows.map((row) => row.kind).sort()).toEqual(groups.map((g) => g.cat).sort());
     const products = rows.map((row) => row.numbers[2]!);
     expect(products).toEqual(products.toSorted((a, b) => b - a));
+    expect(textOf(document.querySelector('.dbk__title'))).toBe(`${rows.length} kinds of system`);
   });
 
   it('adds up to the engines and the products the site counts, and says so above', () => {
@@ -30,17 +35,19 @@ describe('the table /databases opens with', () => {
     expect(textOf(document.querySelector('.dbk__intro')).match(/\d+/g)?.map(Number)).toEqual(counts);
   });
 
-  it('draws one mark a product', () => {
-    const marks = [...document.querySelectorAll('.dbk__marks')].map((m) => [
-      m.querySelectorAll('.dbk__hex--engine').length,
-      m.querySelectorAll('.dbk__hex--also').length,
-    ]);
-    expect(marks).toEqual(rows.map((row) => row.numbers.slice(0, 2)));
+  it('draws one mark a product, and names it', () => {
+    for (const { kind, numbers, marks } of rows) {
+      const own = productsOf(kind).filter((p) => p.kind === 'engine');
+      const also = productsOf(kind).filter((p) => p.kind !== 'engine');
+      expect(marks.engine.sort(), kind).toEqual(own.map((p) => p.name).sort());
+      expect(marks.also.sort(), kind).toEqual(also.map((p) => p.name).sort());
+      expect([marks.engine.length, marks.also.length], kind).toEqual(numbers.slice(0, 2));
+    }
   });
 
   it('names examples of the kind of their row, none of them twice', () => {
     for (const { kind, examples } of rows) {
-      const names = catalog.products.filter((p) => p.category === kind && p.engine !== 'libredb').map((p) => p.name);
+      const names = productsOf(kind).map((p) => p.name);
       expect(
         names.map((name) => name.replace(/ \(.+\)$/, '')),
         kind,
