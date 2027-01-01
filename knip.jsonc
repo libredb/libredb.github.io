@@ -26,14 +26,4 @@
     // native package for one manually-run card generator.
     "sharp",
   ],
-
-  "ignore": [
-    // FALSE POSITIVE, not dead code: both are imported by the bundled
-    // `<script>` at the bottom of src/layouts/BaseLayout.astro. knip's Astro
-    // parser stops at that file's `<script type="application/ld+json" is:inline
-    // set:html={...} />` tag and never sees the imports below it. Verified by
-    // deleting that one tag locally — knip then resolves both files.
-    "src/scripts/reveal.ts",
-    "src/scripts/theme.ts",
-  ],
 }
