@@ -3,6 +3,7 @@
  * Copy is final — see README.md § Fidelity. Nothing here is paraphrased.
  */
 import { site } from '../lib/site';
+import { channels, inventoryTotal } from './deploy-channels';
 import { connectableCount, externalEngines, groups, relatives } from './engines';
 
 /* --- header / nav --------------------------------------------------------- */
@@ -390,7 +391,7 @@ export const openSource = {
   stats: [
     { v: '100%', l: 'line coverage, enforced as a CI gate' },
     { v: String(externalEngines.length), l: 'engines — SQL, NoSQL, analytics, graph and vector' },
-    { v: '46', l: 'distribution channels, 39 of them live' },
+    { v: String(inventoryTotal), l: `distribution channels, ${channels.length} of them live` },
     { v: 'MIT', l: 'license. All of it, nothing held back' },
   ],
 } as const;
@@ -433,8 +434,8 @@ export const deploy = {
       note: '# one click on the platform that already runs your database',
     },
   ],
-  channelsCount: '46',
-  channelsLabel: 'distribution channels — 39 live',
+  channelsCount: String(inventoryTotal),
+  channelsLabel: `distribution channels, ${channels.length} live`,
   channels: [
     'Docker Hub',
     'Helm chart',

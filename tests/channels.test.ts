@@ -15,10 +15,10 @@ import { faq } from '../src/data/faq';
  *
  * These tests cannot read the other repository — it is not a dependency — so the
  * scorecard is pinned here. When channels.yaml moves, update SCORECARD and the
- * data file together; docs/CHANNELS.md § "Coverage snapshot" is the number to
+ * data file together; distribution/CHANNELS.md § "Coverage snapshot" is the number to
  * copy from.
  */
-const SCORECARD = { total: 46, live: 39, pending: 6, deprecated: 1 };
+const SCORECARD = { total: 78, live: 66, pending: 11, deprecated: 1 };
 
 /**
  * Channels that exist in the inventory but are NOT live, so must never appear.
@@ -26,7 +26,20 @@ const SCORECARD = { total: 46, live: 39, pending: 6, deprecated: 1 };
  * the official portainer/templates entry is still pending, but a third-party
  * Portainer aggregator is live, so 'Portainer' alone can no longer be banned.
  */
-const NOT_LIVE = ['AUR', 'Arch User Repository', 'Easypanel', 'Umbrel', 'Civo', 'Koyeb One-Click', 'Flathub'];
+const NOT_LIVE = [
+  'AUR',
+  'Arch User Repository',
+  'Open VSX',
+  'aaPanel',
+  'Arcane',
+  'Servera',
+  'Self-hosted cookbook',
+  'nixpkgs',
+  'Rancher UI extension',
+  'Civo',
+  'Koyeb One-Click',
+  'Flathub',
+];
 
 describe('the deploy data holds every live channel and only live channels', () => {
   it('has exactly as many entries as the scorecard has live channels', () => {
@@ -36,12 +49,12 @@ describe('the deploy data holds every live channel and only live channels', () =
   it('accounts for every category the scorecard lists', () => {
     const perCategory: Record<string, number> = {
       'registries-releases': 2,
-      containers: 2,
-      'kubernetes-operators': 4,
-      'package-managers': 6,
-      'os-desktop': 3,
-      'paas-catalogs': 15,
-      'deploy-recipes': 3,
+      containers: 3,
+      'kubernetes-operators': 5,
+      'package-managers': 7,
+      'os-desktop': 4,
+      'paas-catalogs': 36,
+      'deploy-recipes': 5,
       'cloud-marketplaces': 4,
     };
     for (const [cat, n] of Object.entries(perCategory)) {

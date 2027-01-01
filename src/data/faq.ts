@@ -1,3 +1,4 @@
+import { channels, inventoryTotal } from './deploy-channels';
 import { agentEngines, connectableCount, engines, externalEngines, relatives } from './engines';
 import { offer } from './platform';
 
@@ -28,7 +29,7 @@ export const faq = [
   },
   {
     q: 'How do I install it?',
-    a: 'One container: docker run -p 3000:3000 libredb/libredb-studio. There is also an npx package, a Helm chart, a certified chart in Rancher Partner Charts, an embeddable npm package and one-click templates for Railway, Dokploy, CapRover and Sealos, a DigitalOcean Marketplace listing and a fly.toml that fly launch reads — 46 channels, 39 of them live.',
+    a: `One container: docker run -p 3000:3000 libredb/libredb-studio. There is also an npx package, a Helm chart, a certified chart in Rancher Partner Charts, an embeddable npm package and one-click templates for Railway, Dokploy, CapRover and Sealos, a DigitalOcean Marketplace listing and a fly.toml that fly launch reads (${inventoryTotal} channels, ${channels.length} of them live).`,
   },
   {
     q: 'Does it work on a phone?',
