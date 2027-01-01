@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { VENDOR, VENDOR_ADDRESS_FULL } from '../data/company';
 import { channels } from '../data/deploy-channels';
-import { agentEngines, connectableCount, engines, externalEngines, relatives } from '../data/engines';
+import { agentEngines, connectableCount, engines, externalEngines, groups, relatives } from '../data/engines';
 import { featureDetails } from '../data/features';
 import { faq } from '../data/faq';
 import { features } from '../data/home';
@@ -29,6 +29,11 @@ const engineTable = () => {
 const engineLimits = () => engines.map((e) => `- **${e.name}** — ${e.not}`).join('\n');
 
 const relativeList = () => relatives.map((r) => `- ${r.product} ${r.versions.join(', ')}, through ${r.via}`).join('\n');
+
+const groupTable = () => {
+  const rows = groups.map((g) => `| ${g.cat} | ${g.engines.length} | ${g.also.length} | ${g.count} |`).join('\n');
+  return `| Category | Engines | Products that connect through one | Together |\n|---|---|---|---|\n${rows}`;
+};
 
 const featureBlocks = () =>
   features
@@ -96,6 +101,13 @@ ${engineTable()}
 Together with the engines above, ${connectableCount} connectable products.
 
 ${relativeList()}
+
+### Both by category
+
+A product is counted under its own category, which can differ from the category of the engine it connects through.
+LibreDB, the embedded store, is not counted.
+
+${groupTable()}
 
 ### What each engine does NOT do
 

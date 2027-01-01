@@ -59,6 +59,8 @@ export function categoryOf(row: ProductRow): EngineCategory {
 
 export interface Product {
   product: string;
+  /** its own category, which can differ from the category of the engine it connects through */
+  cat: EngineCategory;
   versions: string[];
 }
 
@@ -80,6 +82,10 @@ export interface Engine {
   agentMode: boolean;
   /** the package was not run against the vendor's own service yet, by its own document */
   notRun: boolean;
+  /** its statements are SQL, or a language close enough to it that Studio reads them as SQL */
+  readsSql: boolean;
+  /** the package has no code that writes */
+  readOnly: boolean;
   /** what an MCP client may do: run statements, read the schema only, or nothing */
   mcp: 'statements' | 'schema' | 'none';
   /** the provider document's path in libredb-studio-plugins */
@@ -273,7 +279,7 @@ const list = (names: string[], last: string) =>
 const relativesOf = (row: ProductRow): Product[] =>
   products
     .filter((p) => p.engine === row.engine && p.kind !== 'engine')
-    .map((p) => ({ product: p.name, versions: p.tested }));
+    .map((p) => ({ product: p.name, cat: categoryOf(p), versions: p.tested }));
 
 /** A cancel, a panel or agent mode can be missing on a relative: the notes of its compatibility row say so. */
 const lessElsewhere = (others: Product[]) =>
@@ -361,6 +367,8 @@ const cards: Engine[] = [...joinFacts(products, generated.engines as Facts[])].m
     relatives: others,
     agentMode: e.agentMode,
     notRun: e.notRunAgainst !== null,
+    readsSql: e.readsSql,
+    readOnly: e.writeReach === 'none',
     mcp: e.mcp,
     document: e.document,
   };
@@ -378,6 +386,26 @@ export const relatives: (Product & { via: string })[] = engines.flatMap((e) =>
 
 /** The products a user can point Studio at: the external engines and their relatives. */
 export const connectableCount = externalEngines.length + relatives.length;
+
+/** What a user can point Studio at in one category. */
+export interface Group {
+  cat: EngineCategory;
+  /** the external engines of the category */
+  engines: Engine[];
+  /** the relatives of the category, each with the engine it connects through, whatever the category of that one is */
+  also: { product: string; engine: Engine }[];
+  /** both together */
+  count: number;
+}
+
+/** Every category, in the order of the sections of /databases. */
+export const groups: Group[] = CATEGORIES.map((cat) => {
+  const own = externalEngines.filter((e) => e.cat === cat);
+  const also = engines.flatMap((engine) =>
+    engine.relatives.filter((r) => r.cat === cat).map(({ product }) => ({ product, engine })),
+  );
+  return { cat, engines: own, also, count: own.length + also.length };
+}).filter((g) => g.count > 0);
 
 /** The engines Studio lets an agent run send statements to, by its reviewed grants. */
 export const agentEngines: Engine[] = externalEngines.filter((e) => e.agentMode);

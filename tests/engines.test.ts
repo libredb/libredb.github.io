@@ -10,6 +10,7 @@ import {
   engines,
   externalEngines,
   featuredEngines,
+  groups,
   mcpStatementEngines,
   relatives,
 } from '../src/data/engines';
@@ -158,6 +159,26 @@ describe('the pages beside /databases', () => {
   it('do not claim a live server for every engine while a card says that a service was not tried', () => {
     expect(engines.some((e) => e.notRun)).toBe(true);
     expect(JSON.stringify(supportersPage)).not.toMatch(/every supported engine is probed/i);
+  });
+});
+
+describe('the groups /databases opens with', () => {
+  it('are the categories of the catalog, each once', () => {
+    expect<string[]>(groups.map((g) => g.cat).sort()).toEqual(
+      [...new Set(catalog.products.map((p) => p.category))].sort(),
+    );
+  });
+
+  it('count every connectable product once, and no embedded store', () => {
+    const counted = groups.flatMap((g) => g.engines.map((e) => e.name));
+    const also = groups.flatMap((g) => g.also.map((p) => p.product));
+    expect(counted.sort()).toEqual(externalEngines.map((e) => e.name).sort());
+    expect(also.sort()).toEqual(relatives.map((r) => r.product).sort());
+  });
+
+  it('hold a product under its own category, whatever the engine it connects through is', () => {
+    const timeSeries = groups.find((g) => g.cat === 'Time-series')!;
+    expect(timeSeries.also.find((p) => p.product === 'TimescaleDB')?.engine.cat).toBe('SQL');
   });
 });
 

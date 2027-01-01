@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORIES, engineDocument, engines, externalEngines, type EngineCategory } from '../data/engines';
+import { engineDocument, engines, externalEngines, groups, type EngineCategory, type Group } from '../data/engines';
 import { databases } from '../data/home';
 import { site } from '../lib/site';
 
@@ -32,17 +32,27 @@ const BLURBS: Record<EngineCategory, string> = {
   'Office and CRM': 'Records kept in a desktop file, a spreadsheet or a CRM, read and never written.',
 };
 
-// Every card is shown, but the counters count external engines only, so they
-// sum to the same externalEngines.length the heading and description state. The
-// embedded store (LibreDB, in Key-value) is named beside the counter instead of
-// being added to it.
-const groups = CATEGORIES.map((cat) => ({
-  cat,
-  blurb: BLURBS[cat],
-  items: engines.filter((e) => e.cat === cat),
-  counted: externalEngines.filter((e) => e.cat === cat).length,
-  embedded: engines.filter((e) => e.cat === cat && e.embedded).map((e) => e.name),
-})).filter((g) => g.items.length > 0);
+const anchor = (g: Group) => `cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`;
+
+// The table counts what a user can point Studio at, so its columns sum to the numbers
+// above it. The embedded store (LibreDB, in Key-value) has a card and is not counted.
+const bySize = [...groups].sort((a, b) => b.count - a.count);
+// Both models of IoTDB are engines of their own, and one example. A name stays on one line.
+const examples = (g: Group) => {
+  const names = [...g.engines.map((e) => e.name), ...g.also.map((p) => p.product)];
+  const short = [...new Set(names.map((name) => name.replace(/ \(.+\)$/, '')))].slice(0, 4);
+  return short.map((name) => name.replaceAll(' ', '\u00a0')).join(', ');
+};
+
+// A product stands on the card of the engine it connects through, and that card can be in
+// another section: TimescaleDB is time-series, on PostgreSQL's card under SQL.
+const elsewhere = (g: Group) =>
+  [...new Set(g.also.map((p) => p.engine))]
+    .filter((engine) => engine.cat !== g.cat)
+    .map((engine) => ({
+      engine,
+      products: new Intl.ListFormat('en-GB').format(g.also.filter((p) => p.engine === engine).map((p) => p.product)),
+    }));
 
 const schema = [
   {
@@ -72,62 +82,110 @@ const schema = [
       <h1 class="dbp__title" id="dbp-title">One interface. <span class="u-grad-data">Different engines.</span></h1>
       <p class="dbp__intro">{databases.intro}</p>
 
-      <ul class="dbp__counts">
-        {groups.map((g) => <li>
-          <a href={`#cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`}>
-            <span class="dbp__count">{String(g.counted).padStart(2, '0')}</span>
-            {g.cat}
-            {g.embedded.length > 0 && ` + ${g.embedded.join(', ')}`}
-          </a>
-        </li>)}
-      </ul>
+      <section class="dbk" aria-labelledby="dbk-title">
+        <h2 class="dbk__title" id="dbk-title">{databases.groups.title}</h2>
+        <p class="dbk__intro">{databases.groups.intro}</p>
+
+        <ul class="dbk__key" aria-hidden="true">
+          <li><span class="dbk__hex dbk__hex--engine"></span>{databases.groups.key.engine}</li>
+          <li><span class="dbk__hex dbk__hex--also"></span>{databases.groups.key.also}</li>
+        </ul>
+
+        <div class="dbk__scroll">
+          <table class="dbk__table" aria-labelledby="dbk-title" style={`--most:${bySize[0]!.count}`}>
+            <thead>
+              <tr>
+                <th scope="col">{databases.groups.columns.kind}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.engines}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.also}</th>
+                <th scope="col" class="dbk__number">{databases.groups.columns.products}</th>
+                <th scope="col" class="dbk__example">{databases.groups.columns.example}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bySize.map((g) => <tr>
+                <th scope="row">
+                  <div class="dbk__kind">
+                    <a href={`#${anchor(g)}`}>{g.cat}</a>
+                    <span class="dbk__marks" aria-hidden="true">
+                      {g.engines.map((e) => (
+                        <span class="dbk__hex dbk__hex--engine" title={e.name}></span>
+                      ))}
+                      {g.also.map((p) => (
+                        <span class="dbk__hex dbk__hex--also" title={p.product}></span>
+                      ))}
+                    </span>
+                  </div>
+                </th>
+                <td class="dbk__number">{g.engines.length}</td>
+                <td class="dbk__number">{g.also.length}</td>
+                <td class="dbk__number dbk__number--all">{g.count}</td>
+                <td class="dbk__example">{examples(g)}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="dbk__facts">
+          {databases.groups.facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </section>
 
       {groups.map((g) => {
-        const anchor = `cat-${g.cat.toLowerCase().replace(/[^a-z]/g, '-')}`;
-        return <section class="dbp__group" id={anchor} aria-labelledby={`${anchor}-h`}>
+        const apart = elsewhere(g);
+        return <section class="dbp__group" id={anchor(g)} aria-labelledby={`${anchor(g)}-h`}>
           <div class="dbp__grouphead">
-            <h2 class="dbp__groupname" id={`${anchor}-h`}>
+            <h2 class="dbp__groupname" id={`${anchor(g)}-h`}>
               {g.cat}
             </h2>
-            <p class="dbp__groupblurb">{g.blurb}</p>
+            <p class="dbp__groupblurb">{BLURBS[g.cat]}</p>
           </div>
 
           <ul class="dbp__list">
-            {g.items.map((e) => <li class="dbp__engine">
-              <div class="dbp__id">
-                <span class="dbp__plate">
-                  <img src={e.logo} alt="" width="28" height="28" loading="lazy" decoding="async" />
-                </span>
-                <h3 class="dbp__name">{e.name}</h3>
-              </div>
-
-              <p class="dbp__desc">{e.desc}</p>
-
-              <dl class="dbp__specs">
-                <div>
-                  <dt>Transport</dt>
-                  <dd>{e.tr}</dd>
+            {engines
+              .filter((e) => e.cat === g.cat)
+              .map((e) => <li class="dbp__engine" id={`engine-${e.id}`}>
+                <div class="dbp__id">
+                  <span class="dbp__plate">
+                    <img src={e.logo} alt="" width="28" height="28" loading="lazy" decoding="async" />
+                  </span>
+                  <h3 class="dbp__name">{e.name}</h3>
                 </div>
-                <div>
-                  <dt>Reference</dt>
-                  <dd>
-                    <a href={engineDocument(e)} target="_blank" rel="noreferrer">
-                      {e.document}
-                    </a>
-                  </dd>
-                </div>
-                {e.relatives.length > 0 && <div>
-                  <dt>Also connects</dt>
-                  <dd>{e.relatives.map((r) => `${r.product} ${r.versions.join(', ')}`).join(' · ')}</dd>
-                </div>}
-              </dl>
 
-              <p class="dbp__not">
-                <span class="dbp__notlabel">Does not do</span>
-                {e.not}
-              </p>
-            </li>)}
+                <p class="dbp__desc">{e.desc}</p>
+
+                <dl class="dbp__specs">
+                  <div>
+                    <dt>Transport</dt>
+                    <dd>{e.tr}</dd>
+                  </div>
+                  <div>
+                    <dt>Reference</dt>
+                    <dd>
+                      <a href={engineDocument(e)} target="_blank" rel="noreferrer">
+                        {e.document}
+                      </a>
+                    </dd>
+                  </div>
+                  {e.relatives.length > 0 && <div>
+                    <dt>Also connects</dt>
+                    <dd>{e.relatives.map((r) => `${r.product} ${r.versions.join(', ')}`).join(' · ')}</dd>
+                  </div>}
+                </dl>
+
+                <p class="dbp__not">
+                  <span class="dbp__notlabel">Does not do</span>
+                  {e.not}
+                </p>
+              </li>)}
           </ul>
+
+          {apart.length > 0 && <p class="dbp__elsewhere">
+            {databases.groups.elsewhere}{' '}
+            {apart.map(({ engine, products }, i) => (
+              <>{i > 0 && '; '}{products}{' through '}<a href={`#engine-${engine.id}`}>{engine.name}</a></>
+            ))}.
+          </p>}
         </section>;
       })}
 
@@ -177,36 +235,173 @@ const schema = [
     text-wrap: pretty;
   }
 
-  /* Category jump strip — this many engines is enough to need one. */
-  .dbp__counts {
+  /* The span of the page in one table, and the way into each section. */
+  .dbk {
+    margin-top: clamp(var(--space-09), 5vw, var(--space-11));
+  }
+  .dbk__title {
+    font-size: var(--h3-size);
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+  }
+  .dbk__intro {
+    margin-top: var(--space-03);
+    max-width: var(--measure-long);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  /* One hexagon a product, the shape an engine has on the homepage: a row is as long as
+     its kind is wide. */
+  .dbk__hex {
+    flex: none;
+    width: var(--pitch);
+    height: var(--pitch);
+    background: var(--data-500);
+    mask: var(--hex) center / contain no-repeat;
+  }
+  .dbk__hex--engine {
+    --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .6l4.7 2.7v5.4L6 11.4 1.3 8.7V3.3z'/%3E%3C/svg%3E");
+  }
+  .dbk__hex--also {
+    --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.4l4 2.3v4.6l-4 2.3-4-2.3V3.7z' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
+  @media (forced-colors: active) {
+    .dbk__hex {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
+  .dbk__key {
+    --pitch: 12px;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-03);
-    margin: var(--space-08) 0 0;
+    gap: var(--space-02) var(--space-06);
+    margin: var(--space-06) 0 0;
     padding: 0;
     list-style: none;
-  }
-  .dbp__counts a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-03);
-    padding: var(--space-03) var(--space-05);
-    border: var(--border-width-1) solid var(--border);
-    border-radius: var(--radius-pill);
-    font: var(--weight-medium) var(--label-size) / 1 var(--font-ui);
+    font-size: var(--body-s-size);
     color: var(--text-secondary);
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
   }
-  .dbp__counts a:hover {
-    border-color: var(--border-strong);
+  .dbk__key li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-03);
+  }
+
+  /* The page cuts what is wider than it is, and with the text made larger the table can be:
+     it scrolls then. The padding leaves room for the focus ring of a name. */
+  .dbk__scroll {
+    container-type: inline-size;
+    margin: var(--space-05) calc(-1 * var(--space-02)) 0;
+    padding: 0 var(--space-02);
+    overflow-x: auto;
+  }
+  .dbk__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--body-s-size);
+    line-height: 1.4;
+    text-align: left;
+  }
+  .dbk__table th,
+  .dbk__table td {
+    padding: var(--space-03) 0 var(--space-03) var(--space-03);
+    border-bottom: var(--border-width-1) solid var(--border-subtle);
+    font-weight: var(--weight-regular);
+    vertical-align: baseline;
+  }
+  .dbk__table th:first-child {
+    padding-left: 0;
+  }
+  .dbk__table thead th {
+    border-bottom-color: var(--border);
+    font-weight: var(--weight-medium);
+    color: var(--text-tertiary);
+    vertical-align: bottom;
+  }
+  .dbk__kind {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-02);
+  }
+  .dbk__kind a {
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 4px;
+  }
+  .dbk__kind a:hover {
+    color: var(--link);
+    text-decoration-color: currentColor;
+  }
+  /* On a narrow screen the marks have a line of their own under the whole row, and take no
+     width from it, so they do not push the numbers out. The widest kind sets their size: it
+     fits a phone, and leaves the numbers and the names their room on a wide page. */
+  .dbk__marks {
+    --pitch: min(12px, 100cqi / var(--most), 420px / var(--most));
+    display: flex;
+    width: 0;
+  }
+  .dbk__table .dbk__number {
+    width: 1%;
+    text-align: right;
+  }
+  .dbk__table td.dbk__number {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+  .dbk__table td.dbk__number--all {
     color: var(--text-primary);
   }
-  .dbp__count {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--text-tertiary);
+  .dbk__table .dbk__example {
+    display: none;
+    color: var(--text-secondary);
+  }
+  @media (min-width: 30rem) {
+    .dbk__table .dbk__number {
+      padding-left: var(--space-05);
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 64rem) {
+    .dbk__kind {
+      flex-direction: row;
+      align-items: center;
+    }
+    .dbk__kind a {
+      flex: none;
+      width: 9.5em;
+    }
+    .dbk__marks {
+      width: auto;
+    }
+    .dbk__table .dbk__number {
+      width: auto;
+    }
+  }
+  @media (min-width: 80rem) {
+    .dbk__table .dbk__example {
+      display: table-cell;
+      padding-left: var(--space-09);
+    }
+  }
+
+  .dbk__facts {
+    display: grid;
+    gap: var(--space-03);
+    max-width: var(--measure-long);
+    margin: var(--space-07) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--body-s-size);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    text-wrap: pretty;
   }
 
   .dbp__group {
@@ -250,8 +445,23 @@ const schema = [
     }
   }
 
+  .dbp__elsewhere {
+    margin-top: var(--space-06);
+    max-width: var(--measure-long);
+    font-size: var(--body-s-size);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+  .dbp__elsewhere a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .dbp__engine {
     display: flex;
+    scroll-margin-top: 96px;
     flex-direction: column;
     gap: var(--space-04);
     padding: var(--card-padding);
