@@ -3,7 +3,7 @@
  * Copy is final — see README.md § Fidelity. Nothing here is paraphrased.
  */
 import { site } from '../lib/site';
-import { connectableCount, externalEngines, relatives } from './engines';
+import { connectableCount, externalEngines, groups, relatives } from './engines';
 
 /* --- header / nav --------------------------------------------------------- */
 export const navLinks = [
@@ -154,6 +154,8 @@ export const how = {
 } as const;
 
 /* --- databases ------------------------------------------------------------ */
+const counted = (test: (e: (typeof externalEngines)[number]) => boolean) => externalEngines.filter(test).length;
+
 export const databases = {
   eyebrow: `${externalEngines.length} engines`,
   headline: { lineOne: 'One interface.', gradient: 'Different engines.' },
@@ -164,6 +166,19 @@ export const databases = {
     'Stated because the alternative is a feature list that quietly breaks on the fourth engine. Capability flags come from the provider itself — a control that cannot work is hidden, not offered and then failed.',
   footnote: `The claim is the span, not a count — ${externalEngines.length} engines, one interface, plus LibreDB, the embedded store the playground runs on. ${relatives.length} more products connect through the package of one of these engines, each at a version it was tried with: ${connectableCount} connectable products in all. Per-engine detail lives in the provider docs.`,
   allEngines: { label: `See all ${externalEngines.length} engines`, href: '/databases/' },
+  /** The table /databases opens with. */
+  groups: {
+    title: `${groups.length} kinds of system`,
+    intro: `${externalEngines.length} engines, and ${relatives.length} more products that connect through one of them: ${connectableCount} products in all. LibreDB, the embedded store, is not counted.`,
+    key: { engine: 'An engine', also: 'A product that connects through one' },
+    columns: { kind: 'Kind', engines: 'Engines', also: 'Also connect', products: 'Products', example: 'For example' },
+    facts: [
+      `Studio reads what you type as SQL on ${counted((e) => e.readsSql)} of the engines, and as the engine's own query language, commands or requests on the others.`,
+      `${counted((e) => e.readOnly)} of the engines are read-only: their package has no code that writes.`,
+      `${counted((e) => e.untried)} of the cards below say what their package was not tried on yet, such as a hosted service or a paid edition.`,
+    ],
+    elsewhere: 'Also of this kind:',
+  },
 } as const;
 
 /* --- product demo --------------------------------------------------------- */

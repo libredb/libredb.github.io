@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { connectableCount, engines, externalEngines, relatives } from '../src/data/engines';
+import { connectableCount, engines, externalEngines, groups, relatives } from '../src/data/engines';
 import { channels } from '../src/data/deploy-channels';
 import { pageRoutes } from '../src/pages/llms.txt';
 import site from '../site.config.json' with { type: 'json' };
@@ -44,6 +44,13 @@ describe('llms.txt', () => {
     for (const e of engines) {
       expect(full(), `${e.name} is missing from llms-full.txt`).toContain(e.name);
     }
+  });
+
+  it('gives each category a row, and the rows add up to the counts beside them', () => {
+    const rows = [...full().matchAll(/^\| ([^|]+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)];
+    const sum = (column: number) => rows.reduce((total, row) => total + Number(row[column]), 0);
+    expect(rows.map((row) => row[1])).toEqual(groups.map((g) => g.cat));
+    expect([sum(2), sum(3), sum(4)]).toEqual([externalEngines.length, relatives.length, connectableCount]);
   });
 
   it('counts the channels the channel list actually holds', () => {
