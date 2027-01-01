@@ -30,24 +30,16 @@ import { why } from '../../data/home';
             <div class="diag__node diag__node--from">
               <p class="diag__kicker">YOU</p>
               <p class="diag__name">Laptop</p>
-              {
-                why.steps.map((s, i) => (
-                  <p class="diag__meta" data-switch-panel={String(i)} hidden={i !== 0}>
-                    {s.from}
-                  </p>
-                ))
-              }
+              {why.steps.map((s, i) => <p class="diag__meta" data-switch-panel={String(i)} hidden={i !== 0}>
+                {s.from}
+              </p>)}
             </div>
 
             <div class="diag__wire">
               <span class="diag__line" aria-hidden="true"></span>
-              {
-                why.steps.map((s, i) => (
-                  <span class="diag__chip" data-switch-panel={String(i)} hidden={i !== 0}>
-                    {s.chip}
-                  </span>
-                ))
-              }
+              {why.steps.map((s, i) => <span class="diag__chip" data-switch-panel={String(i)} hidden={i !== 0}>
+                {s.chip}
+              </span>)}
             </div>
 
             <div class="diag__net">
@@ -70,27 +62,19 @@ import { why } from '../../data/home';
           </div>
 
           <p class="why__status" role="status">
-            {
-              why.steps.map((s, i) => (
-                <span data-switch-panel={String(i)} hidden={i !== 0}>
-                  {s.status}
-                </span>
-              ))
-            }
+            {why.steps.map((s, i) => <span data-switch-panel={String(i)} hidden={i !== 0}>
+              {s.status}
+            </span>)}
           </p>
 
           <div class="why__rows" aria-label="Ways to reach a database in a private network">
-            {
-              why.steps.map((s, i) => (
-                <button type="button" class="why__row" data-switch-trigger={String(i)}>
-                  <span class="why__num">{`0${i + 1}`}</span>
-                  <span class="why__rowtext">
-                    <span class="why__rowtitle">{s.t}</span>
-                    <span class="why__rowsub">{s.sub}</span>
-                  </span>
-                </button>
-              ))
-            }
+            {why.steps.map((s, i) => <button type="button" class="why__row" data-switch-trigger={String(i)}>
+              <span class="why__num">{`0${i + 1}`}</span>
+              <span class="why__rowtext">
+                <span class="why__rowtitle">{s.t}</span>
+                <span class="why__rowsub">{s.sub}</span>
+              </span>
+            </button>)}
           </div>
         </div>
       </div>

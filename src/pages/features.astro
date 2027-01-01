@@ -45,56 +45,42 @@ const schema = [
       </p>
 
       <ol class="ft__toc">
-        {
-          features.map((f) => (
-            <li>
-              <a href={`#f-${f.n}`}>
-                <span class="ft__tocn">{f.n}</span>
-                {f.t}
-              </a>
-            </li>
-          ))
-        }
+        {features.map((f) => <li>
+          <a href={`#f-${f.n}`}>
+            <span class="ft__tocn">{f.n}</span>
+            {f.t}
+          </a>
+        </li>)}
       </ol>
 
-      {
-        features.map((f) => {
-          const d = detailFor(f.n);
-          return (
-            <article class="ft__item" id={`f-${f.n}`} aria-labelledby={`f-${f.n}-h`}>
-              <div class="ft__head">
-                <span class="ft__icon" aria-hidden="true">
-                  <Icon name={f.icon} size={22} />
-                </span>
-                <p class="ft__n">{f.n}</p>
-                <h2 class="ft__name" id={`f-${f.n}-h`}>
-                  {f.t}
-                </h2>
-              </div>
+      {features.map((f) => {
+        const d = detailFor(f.n);
+        return <article class="ft__item" id={`f-${f.n}`} aria-labelledby={`f-${f.n}-h`}>
+          <div class="ft__head">
+            <span class="ft__icon" aria-hidden="true">
+              <Icon name={f.icon} size={22} />
+            </span>
+            <p class="ft__n">{f.n}</p>
+            <h2 class="ft__name" id={`f-${f.n}-h`}>
+              {f.t}
+            </h2>
+          </div>
 
-              <div class="ft__body">
-                <p class="ft__lead">{f.d}</p>
-                {d && <p class="ft__detail">{d.body}</p>}
+          <div class="ft__body">
+            <p class="ft__lead">{f.d}</p>
+            {d && <p class="ft__detail">{d.body}</p>}
 
-                {d && (
-                  <ul class="ft__points">
-                    {d.points.map((p) => (
-                      <li>{p}</li>
-                    ))}
-                  </ul>
-                )}
+            {d && <ul class="ft__points">
+              {d.points.map((p) => <li>{p}</li>)}
+            </ul>}
 
-                {d && (
-                  <p class="ft__limit">
-                    <span class="ft__limitlabel">Where it stops</span>
-                    {d.limit}
-                  </p>
-                )}
-              </div>
-            </article>
-          );
-        })
-      }
+            {d && <p class="ft__limit">
+              <span class="ft__limitlabel">Where it stops</span>
+              {d.limit}
+            </p>}
+          </div>
+        </article>;
+      })}
 
       <p class="ft__more">
         Everything above is in the MIT build. The behaviour, the limits and the file that implements each one are

@@ -27,9 +27,7 @@ const schema = [
     <div class="u-wash pgp__wash" aria-hidden="true"></div>
     <div class="pgp__inner u-container">
       <p class="u-eyebrow">Playground</p>
-      <h1 class="pgp__title" id="pgp-title">
-        A real database, running in <span class="u-grad-brand">this tab</span>
-      </h1>
+      <h1 class="pgp__title" id="pgp-title">A real database, running in <span class="u-grad-brand">this tab</span></h1>
       <p class="pgp__intro">
         Not a recording and not a hosted sandbox — an actual LibreDB store opened inside your browser, persisted to
         OPFS. It is seeded with three namespaces on first load. Nothing you type leaves the machine.
@@ -41,24 +39,20 @@ const schema = [
 
       <ul class="pgp__notes">
         <li>
-          <strong>Persistence is per browser.</strong> Writes survive a reload through OPFS. A second tab cannot take the
-          lock, so it falls back to in-memory and says so.
+          <strong>Persistence is per browser.</strong> Writes survive a reload through OPFS. A second tab cannot take
+          the lock, so it falls back to in-memory and says so.
         </li>
         <li>
-          <strong>Five verbs, one grammar.</strong> get, put, delete, prefix and range — the same commands Studio's LibreDB
-          provider issues. Tables and collections are conventions over the keyspace.
+          <strong>Five verbs, one grammar.</strong> get, put, delete, prefix and range — the same commands Studio's
+          LibreDB provider issues. Tables and collections are conventions over the keyspace.
         </li>
-        <li>
-          <strong>Reset wipes it.</strong> The reset button asks twice, then rebuilds the seed from scratch.
-        </li>
+        <li><strong>Reset wipes it.</strong> The reset button asks twice, then rebuilds the seed from scratch.</li>
       </ul>
 
       <p class="pgp__more">
-        This is the embedded engine, not the IDE. To drive Postgres, MySQL or Mongo through the full Studio, <a
-          href={site.links.demo}
-          target="_blank"
-          rel="noreferrer">open the live demo ↗</a
-        > or <a href="/#deploy">deploy your own</a>.
+        This is the embedded engine, not the IDE. To drive Postgres, MySQL or Mongo through the full Studio,
+        <a href={site.links.demo} target="_blank" rel="noreferrer">open the live demo ↗</a> or
+        <a href="/#deploy">deploy your own</a>.
       </p>
     </div>
   </section>

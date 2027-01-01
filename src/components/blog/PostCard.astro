@@ -25,30 +25,16 @@ const engineLabel = engine ? engineName(engine) : undefined;
 ---
 
 <article class:list={['pcard', featured && 'pcard--featured']}>
-  {
-    coverImage && (
-      <a class="pcard__media" href={href} tabindex="-1" aria-hidden="true">
-        <img src={coverImage} alt="" loading="lazy" />
-      </a>
-    )
-  }
+  {coverImage && <a class="pcard__media" href={href} tabindex="-1" aria-hidden="true">
+    <img src={coverImage} alt="" loading="lazy" />
+  </a>}
   <div class="pcard__body">
     <p class="pcard__meta">
       <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>
-      {
-        tags.length > 0 && (
-          <span class="pcard__sep" aria-hidden="true">
-            ·
-          </span>
-        )
-      }
-      {
-        engine && engineLabel && (
-          <a class="pcard__tag pcard__tag--engine" href={pagePath(`/blog/engine/${engine}`)}>
-            {engineLabel}
-          </a>
-        )
-      }
+      {tags.length > 0 && <span class="pcard__sep" aria-hidden="true"> · </span>}
+      {engine && engineLabel && <a class="pcard__tag pcard__tag--engine" href={pagePath(`/blog/engine/${engine}`)}>
+        {engineLabel}
+      </a>}
       {tags.map((t) => <span class="pcard__tag">{t.label}</span>)}
     </p>
     <h2 class="pcard__title"><a href={href}>{title}</a></h2>

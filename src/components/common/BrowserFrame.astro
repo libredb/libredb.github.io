@@ -12,9 +12,7 @@ const { address, ring = false, dots = 'soft', class: klass } = Astro.props;
 <div class:list={['frame', ring && 'frame--ring', klass]}>
   <div class="frame__body">
     <div class="frame__bar">
-      <span class="frame__dots" aria-hidden="true" data-tone={dots}>
-        <span></span><span></span><span></span>
-      </span>
+      <span class="frame__dots" aria-hidden="true" data-tone={dots}> <span></span><span></span><span></span> </span>
       <span class="frame__address">{address}</span>
       <span class="frame__spacer" aria-hidden="true"></span>
     </div>

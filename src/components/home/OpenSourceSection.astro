@@ -20,34 +20,26 @@ import { openSource } from '../../data/home';
           What ships in the MIT build compared with typical community editions
         </caption>
         <thead>
-          <tr>{openSource.tableHead.map((h) => <th scope="col">{h}</th>)}</tr>
+          <tr>
+            {openSource.tableHead.map((h) => <th scope="col">{h}</th>)}
+          </tr>
         </thead>
         <tbody>
-          {
-            openSource.rows.map((r) => (
-              <tr>
-                <th scope="row">{r.cap}</th>
-                <td class="os__yes">
-                  <span aria-hidden="true">✓</span> {r.us}
-                </td>
-                <td class="os__no">{r.them}</td>
-              </tr>
-            ))
-          }
+          {openSource.rows.map((r) => <tr>
+            <th scope="row">{r.cap}</th>
+            <td class="os__yes"><span aria-hidden="true">✓</span> {r.us}</td>
+            <td class="os__no">{r.them}</td>
+          </tr>)}
         </tbody>
       </table>
     </div>
     <p class="os__note">{openSource.tableNote}</p>
 
     <ul data-rv class="os__stats">
-      {
-        openSource.stats.map((s) => (
-          <li class="os__stat">
-            <span class="os__statv u-grad-brand">{s.v}</span>
-            <span class="os__statl">{s.l}</span>
-          </li>
-        ))
-      }
+      {openSource.stats.map((s) => <li class="os__stat">
+        <span class="os__statv u-grad-brand">{s.v}</span>
+        <span class="os__statl">{s.l}</span>
+      </li>)}
     </ul>
   </div>
 </section>

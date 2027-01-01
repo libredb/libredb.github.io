@@ -14,36 +14,26 @@ const isExternal = (h: string) => /^https?:/i.test(h);
         <p class="ftr__blurb">{footer.blurb}</p>
       </div>
 
-      {
-        footer.groups.map((g) => (
-          <nav class="ftr__group" aria-label={g.title}>
-            <h2 class="ftr__title">{g.title}</h2>
-            <div class="ftr__links">
-              {g.links.map((l) => (
-                <a
-                  class="ftr__link"
-                  href={l.href}
-                  {...(isExternal(l.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-                >
-                  {l.label}
-                </a>
-              ))}
-            </div>
-          </nav>
-        ))
-      }
+      {footer.groups.map((g) => <nav class="ftr__group" aria-label={g.title}>
+        <h2 class="ftr__title">{g.title}</h2>
+        <div class="ftr__links">
+          {g.links.map((l) => <a
+            class="ftr__link"
+            href={l.href}
+            {...(isExternal(l.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            {l.label}
+          </a>)}
+        </div>
+      </nav>)}
     </div>
 
     <div class="ftr__base">
       <span class="ftr__legal">{footer.legal}</span>
       <nav class="ftr__social" aria-label="LibreDB elsewhere">
-        {
-          footer.social.map((l) => (
-            <a class="ftr__sociallink" href={l.href} target="_blank" rel="noreferrer">
-              {l.label}
-            </a>
-          ))
-        }
+        {footer.social.map((l) => <a class="ftr__sociallink" href={l.href} target="_blank" rel="noreferrer">
+          {l.label}
+        </a>)}
       </nav>
       <span class="ftr__version">{footer.versionChip}</span>
     </div>
@@ -57,18 +47,12 @@ const isExternal = (h: string) => /^https?:/i.test(h);
          No line break may fall immediately before the comma or inside a link
          label: HTML collapses a newline to a space, which would otherwise
          render as "SignPath.io , certificate by". */
-      SIGNING_ACTIVE && (
-        <p class="ftr__signing">
-          Free code signing provided by{' '}
-          <a href={ATTRIBUTION_LINKS['SignPath.io']} target="_blank" rel="noreferrer">
-            SignPath.io
-          </a>
-          , certificate by{' '}
-          <a href={ATTRIBUTION_LINKS['SignPath Foundation']} target="_blank" rel="noreferrer">
-            SignPath Foundation
-          </a>
-        </p>
-      )
+      SIGNING_ACTIVE && <p class="ftr__signing">
+        Free code signing provided by{' '}
+        <a href={ATTRIBUTION_LINKS['SignPath.io']} target="_blank" rel="noreferrer"> SignPath.io </a>
+        , certificate by{' '}
+        <a href={ATTRIBUTION_LINKS['SignPath Foundation']} target="_blank" rel="noreferrer"> SignPath Foundation </a>
+      </p>
     }
   </div>
 </footer>

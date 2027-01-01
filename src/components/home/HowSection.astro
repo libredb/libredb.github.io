@@ -44,38 +44,29 @@ import { how } from '../../data/home';
 
         <span class="scene__drop" data-layer="4"></span>
         <div class="scene__team" data-layer="4">
-          <span class="scene__avatars">
-            <span></span><span></span><span></span><span></span>
-          </span>
+          <span class="scene__avatars"> <span></span><span></span><span></span><span></span> </span>
           <span class="scene__tag">OIDC SSO</span>
           <span class="scene__tag">RBAC</span>
           <span class="scene__tag">audit log</span>
         </div>
 
         <div class="scene__term">
-          {
-            how.terminal.map((l, i) => (
-              <p class="scene__line" data-tone={l.tone} data-layer={String(i + 1)}>
-                <span class="scene__prompt" data-prompt={l.prompt}>
-                  {l.prompt}
-                </span>{' '}
-                {l.text}
-              </p>
-            ))
-          }
+          {how.terminal.map((l, i) => <p class="scene__line" data-tone={l.tone} data-layer={String(i + 1)}>
+            <span class="scene__prompt" data-prompt={l.prompt}>
+              {l.prompt}
+            </span
+            >{' '}
+            {l.text}
+          </p>)}
         </div>
       </div>
 
       <ol class="how__steps">
-        {
-          how.steps.map((s) => (
-            <li class="step" data-astep={s.n.replace(/^0/, '')}>
-              <p class="step__n">{s.n}</p>
-              <h3 class="step__t">{s.t}</h3>
-              <p class="step__d">{s.d}</p>
-            </li>
-          ))
-        }
+        {how.steps.map((s) => <li class="step" data-astep={s.n.replace(/^0/, '')}>
+          <p class="step__n">{s.n}</p>
+          <h3 class="step__t">{s.t}</h3>
+          <p class="step__d">{s.d}</p>
+        </li>)}
       </ol>
     </div>
   </div>

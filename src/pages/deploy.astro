@@ -49,78 +49,58 @@ const schema = [
       <!-- The four most people want ---------------------------------------- -->
       <section class="dp__quick" aria-labelledby="quick-h">
         <h2 class="u-visually-hidden" id="quick-h">Start here</h2>
-        {
-          quick.map((c) => (
-            <div class="dp__quickitem">
-              <div class="dp__quickhead">
-                <h3>{c.name}</h3>
-                <span class="dp__plat">{c.platforms.join(' · ')}</span>
-              </div>
-              {c.command && <CopyBox command={c.command} />}
-              {c.note && <p class="dp__quicknote">{c.note}</p>}
-            </div>
-          ))
-        }
+        {quick.map((c) => <div class="dp__quickitem">
+          <div class="dp__quickhead">
+            <h3>{c.name}</h3>
+            <span class="dp__plat">{c.platforms.join(' · ')}</span>
+          </div>
+          {c.command && <CopyBox command={c.command} />}
+          {c.note && <p class="dp__quicknote">{c.note}</p>}
+        </div>)}
       </section>
 
       <!-- Everything, by category ------------------------------------------ -->
       <div class="dp__bar">
         <h2 class="dp__barh">Every live channel</h2>
         <p class="dp__barnote">
-          <strong>{channels.length}</strong> published today, {automated} of them republished automatically on every release.
-          Channels that are submitted but not yet listed are deliberately absent — this page only shows an install that works
-          right now.
+          <strong>{channels.length}</strong> published today, {automated} of them republished automatically on every
+          release. Channels that are submitted but not yet listed are deliberately absent — this page only shows an
+          install that works right now.
         </p>
       </div>
 
       <ul class="dp__jump">
-        {
-          groups.map((g) => (
-            <li>
-              <a href={`#${g.id}`}>
-                <span class="dp__jumpn">{String(g.items.length).padStart(2, '0')}</span>
-                {g.title}
-              </a>
-            </li>
-          ))
-        }
+        {groups.map((g) => <li>
+          <a href={`#${g.id}`}>
+            <span class="dp__jumpn">{String(g.items.length).padStart(2, '0')}</span>
+            {g.title}
+          </a>
+        </li>)}
       </ul>
 
-      {
-        groups.map((g) => (
-          <section class="dp__group" id={g.id} aria-labelledby={`${g.id}-h`}>
-            <div class="dp__grouphead">
-              <h3 class="dp__groupname" id={`${g.id}-h`}>
-                {g.title}
-              </h3>
-              <p class="dp__grouptag">{g.tagline}</p>
+      {groups.map((g) => <section class="dp__group" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <div class="dp__grouphead">
+          <h3 class="dp__groupname" id={`${g.id}-h`}>
+            {g.title}
+          </h3>
+          <p class="dp__grouptag">{g.tagline}</p>
+        </div>
+
+        <ul class="dp__list">
+          {g.items.map((c) => <li class="dp__card">
+            <div class="dp__cardhead">
+              <h4 class="dp__name">
+                <a href={c.url} target="_blank" rel="noreferrer"> {c.name} ↗ </a>
+              </h4>
+              {c.automated && <span class="dp__auto" title="Republished by CI on every release"> auto </span>}
             </div>
 
-            <ul class="dp__list">
-              {g.items.map((c) => (
-                <li class="dp__card">
-                  <div class="dp__cardhead">
-                    <h4 class="dp__name">
-                      <a href={c.url} target="_blank" rel="noreferrer">
-                        {c.name} ↗
-                      </a>
-                    </h4>
-                    {c.automated && (
-                      <span class="dp__auto" title="Republished by CI on every release">
-                        auto
-                      </span>
-                    )}
-                  </div>
-
-                  <p class="dp__plat">{c.platforms.join(' · ')}</p>
-                  {c.command && <code class="dp__cmd">{c.command}</code>}
-                  {c.note && <p class="dp__note">{c.note}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+            <p class="dp__plat">{c.platforms.join(' · ')}</p>
+            {c.command && <code class="dp__cmd">{c.command}</code>}
+            {c.note && <p class="dp__note">{c.note}</p>}
+          </li>)}
+        </ul>
+      </section>)}
 
       <p class="dp__more">
         The channel inventory, the update SLA per channel and the drift check that keeps them honest are documented in

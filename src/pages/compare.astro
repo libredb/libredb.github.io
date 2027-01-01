@@ -42,22 +42,18 @@ const schema = [
           <h2 class="doc__h" id="app-h">What each approach is, and what it costs</h2>
         </div>
         <div class="cmp__approaches">
-          {
-            approaches.map((a) => (
-              <article class:list={['cmp__approach', a.id === 'beside' && 'cmp__approach--ours']}>
-                <h3>{a.name}</h3>
-                <p class="cmp__examples">{a.examples}</p>
-                <p class="cmp__strength">
-                  <span class="cmp__tag cmp__tag--good">Good at</span>
-                  {a.strength}
-                </p>
-                <p class="cmp__cost">
-                  <span class="cmp__tag cmp__tag--cost">Costs you</span>
-                  {a.cost}
-                </p>
-              </article>
-            ))
-          }
+          {approaches.map((a) => <article class:list={['cmp__approach', a.id === 'beside' && 'cmp__approach--ours']}>
+            <h3>{a.name}</h3>
+            <p class="cmp__examples">{a.examples}</p>
+            <p class="cmp__strength">
+              <span class="cmp__tag cmp__tag--good">Good at</span>
+              {a.strength}
+            </p>
+            <p class="cmp__cost">
+              <span class="cmp__tag cmp__tag--cost">Costs you</span>
+              {a.cost}
+            </p>
+          </article>)}
         </div>
       </section>
 
@@ -82,17 +78,13 @@ const schema = [
               </tr>
             </thead>
             <tbody>
-              {
-                consequences.map((c) => (
-                  <tr>
-                    <th scope="row">{c.question}</th>
-                    <td data-label="On your laptop">{c.desktop}</td>
-                    <td class="cmp__ours" data-label="Beside the data">
-                      {c.beside}
-                    </td>
-                  </tr>
-                ))
-              }
+              {consequences.map((c) => <tr>
+                <th scope="row">{c.question}</th>
+                <td data-label="On your laptop">{c.desktop}</td>
+                <td class="cmp__ours" data-label="Beside the data">
+                  {c.beside}
+                </td>
+              </tr>)}
             </tbody>
           </table>
         </div>
@@ -107,9 +99,8 @@ const schema = [
         <p class="doc__lead">{closing.body}</p>
         <p class="doc__fine">
           The editor itself is MIT and free, so the way to settle this is to run it rather than read about it.
-          <a href="/get-started/">Get started in about ten seconds →</a> · <a href="/playground/"
-            >Try it with no install →</a
-          >
+          <a href="/get-started/">Get started in about ten seconds →</a> ·
+          <a href="/playground/">Try it with no install →</a>
         </p>
       </section>
     </div>

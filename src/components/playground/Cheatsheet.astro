@@ -72,28 +72,22 @@ const adminCommands: AdminCommand[] = [
     </p>
   </div>
 
-  {
-    groups.map((g) => (
-      <section class="sheet__group">
-        <p class="sheet__label">
-          {g.label}
-          <span class="sheet__kind" data-tone={g.tone}>
-            {g.kind}
-          </span>
-        </p>
-        {g.note && <p class="sheet__grouptext">{g.note}</p>}
-        <ul class="sheet__list">
-          {g.commands.map((cmd) => (
-            <li>
-              <button type="button" class="sheet__cmd" data-cmd={cmd} title={cmd}>
-                {cmd}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+  {groups.map((g) => <section class="sheet__group">
+    <p class="sheet__label">
+      {g.label}
+      <span class="sheet__kind" data-tone={g.tone}>
+        {g.kind}
+      </span>
+    </p>
+    {g.note && <p class="sheet__grouptext">{g.note}</p>}
+    <ul class="sheet__list">
+      {g.commands.map((cmd) => <li>
+        <button type="button" class="sheet__cmd" data-cmd={cmd} title={cmd}>
+          {cmd}
+        </button>
+      </li>)}
+    </ul>
+  </section>)}
 
   <section class="sheet__group">
     <p class="sheet__label">
@@ -101,16 +95,12 @@ const adminCommands: AdminCommand[] = [
       <span class="sheet__kind" data-tone="admin">admin</span>
     </p>
     <ul class="sheet__list sheet__list--spaced">
-      {
-        adminCommands.map((c) => (
-          <li>
-            <button type="button" class="sheet__cmd" data-cmd={c.cmd} title={c.cmd}>
-              {c.cmd}
-            </button>
-            <p class="sheet__use">{c.use}</p>
-          </li>
-        ))
-      }
+      {adminCommands.map((c) => <li>
+        <button type="button" class="sheet__cmd" data-cmd={c.cmd} title={c.cmd}>
+          {c.cmd}
+        </button>
+        <p class="sheet__use">{c.use}</p>
+      </li>)}
     </ul>
   </section>
 </aside>

@@ -18,48 +18,31 @@ import { site } from '../../lib/site';
 
       <div class="dp__switch" data-switch="deploy" data-switch-role="tab" data-switch-active="docker">
         <div class="dp__tabs" role="tablist" aria-label="Install methods">
-          {
-            deploy.tabs.map((t) => (
-              <button type="button" class="dp__tab" data-switch-trigger={t.id}>
-                {t.label}
-              </button>
-            ))
-          }
+          {deploy.tabs.map((t) => <button type="button" class="dp__tab" data-switch-trigger={t.id}>
+            {t.label}
+          </button>)}
         </div>
 
         <div class="dp__box">
-          {
-            deploy.tabs.map((t) => (
-              <div class="dp__panel" data-switch-panel={t.id} hidden={t.id !== 'docker'}>
-                {'command' in t && t.command ? (
-                  <p class="dp__cmd">
-                    <span class="dp__prompt" aria-hidden="true">
-                      ${' '}
-                    </span>
-                    {t.command}
-                  </p>
-                ) : null}
-                {'platforms' in t && t.platforms ? (
-                  <p class="dp__platforms">
-                    {t.platforms.map((p) => (
-                      <span class="dp__platform">{p}</span>
-                    ))}
-                  </p>
-                ) : null}
-                <p class="dp__note">{t.note}</p>
-                {'command' in t && t.command ? (
-                  <button
-                    type="button"
-                    class="dp__copy"
-                    data-copy={t.command}
-                    aria-label={`Copy the ${t.label} command`}
-                  >
-                    copy
-                  </button>
-                ) : null}
-              </div>
-            ))
-          }
+          {deploy.tabs.map((t) => <div class="dp__panel" data-switch-panel={t.id} hidden={t.id !== 'docker'}>
+            {'command' in t && t.command ? (
+              <p class="dp__cmd">
+                <span class="dp__prompt" aria-hidden="true"> ${' '} </span>
+                {t.command}
+              </p>
+            ) : null}
+            {'platforms' in t && t.platforms ? (
+              <p class="dp__platforms">
+                {t.platforms.map((p) => <span class="dp__platform">{p}</span>)}
+              </p>
+            ) : null}
+            <p class="dp__note">{t.note}</p>
+            {'command' in t && t.command ? (
+              <button type="button" class="dp__copy" data-copy={t.command} aria-label={`Copy the ${t.label} command`}>
+                copy
+              </button>
+            ) : null}
+          </div>)}
         </div>
       </div>
     </div>

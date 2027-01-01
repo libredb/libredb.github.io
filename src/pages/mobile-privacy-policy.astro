@@ -46,12 +46,8 @@ const schema = [
     <div class="u-wash pp__wash" aria-hidden="true"></div>
     <div class="pp__inner u-container">
       <p class="u-eyebrow">Legal</p>
-      <h1 class="pp__title" id="pp-title">
-        LibreDB Mobile <span class="u-grad-brand">Privacy Policy</span>
-      </h1>
-      <p class="pp__meta">
-        Last updated <time datetime={UPDATED}>{updatedLabel}</time>
-      </p>
+      <h1 class="pp__title" id="pp-title">LibreDB Mobile <span class="u-grad-brand">Privacy Policy</span></h1>
+      <p class="pp__meta">Last updated <time datetime={UPDATED}>{updatedLabel}</time></p>
 
       <div class="pp__body prose">
         <p>
@@ -71,19 +67,14 @@ const schema = [
           described in this policy. The details below are matters of public record and can be verified independently.
         </p>
         <dl class="pp__reg">
-          {
-            registrationRows.map((row) => (
-              <div class="pp__reg-row">
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))
-          }
+          {registrationRows.map((row) => <div class="pp__reg-row">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>)}
         </dl>
         <p>
-          Full company information is published at <a href={VENDOR.companyInfoUrl} target="_blank" rel="noreferrer"
-            >{VENDOR.url} ↗</a
-          >.
+          Full company information is published at
+          <a href={VENDOR.companyInfoUrl} target="_blank" rel="noreferrer">{VENDOR.url} ↗</a>.
         </p>
 
         <h2 id="servers">The servers the app talks to</h2>
@@ -95,29 +86,30 @@ const schema = [
             tokens that identify you.
           </li>
           <li>
-            <strong>LibreDB Studio</strong> of the same deployment. The app sends Studio your Keycloak access token with its
-            requests, so Studio knows who you are and what you may use. The access token carries what Keycloak puts into it,
-            such as your username, your e-mail address and your name. The app also sends Studio what you ask it to do: the
-            connection you open, the objects you look at and the statements you run.
+            <strong>LibreDB Studio</strong> of the same deployment. The app sends Studio your Keycloak access token with
+            its requests, so Studio knows who you are and what you may use. The access token carries what Keycloak puts
+            into it, such as your username, your e-mail address and your name. The app also sends Studio what you ask it
+            to do: the connection you open, the objects you look at and the statements you run.
           </li>
           <li>
-            <strong>LibreDB Platform</strong> of the same deployment, but only in a build that includes Platform mode, and
-            only after you pick the Platform entry on the sign-in page or switch to Platform in the profile. The app sends
-            Platform your Keycloak access token with its requests and receives your Platform identity: your Platform user
-            id, e-mail address, name and organisation. The app holds that identity in memory while you are signed in and never
-            stores it on the device. Platform's first answer to your account creates your Platform user record and takes one
-            of the license's admin seats. In Platform mode the app shows who holds access to a connection: their usernames
-            and e-mail addresses, and the name or e-mail address of the admin who granted it. It holds them in memory while
-            the page is open and never stores them on the device, and it sends Platform the removals of access you ask for.
-            When you search the directory to give someone access, the search text goes to Platform, which searches Keycloak,
-            and the app shows the usernames, names, e-mail addresses, enabled state and Studio role of the users found. It
-            keeps them in memory only while the screen is open, keeps no search history and stores none of it, and it sends
-            Platform the access you give or change: the user, the level and the expiry. In Platform mode the app also sends
-            Platform the enabling or disabling of a connection that you ask for, and nothing else about that connection. In
-            Platform mode the app shows the audit log of the governed queries: the users who ran them (their usernames and
-            Keycloak ids), the connections, the statement text, which can carry data from the databases, the database error
-            messages and the times. It holds them in memory while the audit page is open and never stores them on the device,
-            and it sends Platform the filters you set, the statement search text included.
+            <strong>LibreDB Platform</strong> of the same deployment, but only in a build that includes Platform mode,
+            and only after you pick the Platform entry on the sign-in page or switch to Platform in the profile. The app
+            sends Platform your Keycloak access token with its requests and receives your Platform identity: your
+            Platform user id, e-mail address, name and organisation. The app holds that identity in memory while you are
+            signed in and never stores it on the device. Platform's first answer to your account creates your Platform
+            user record and takes one of the license's admin seats. In Platform mode the app shows who holds access to a
+            connection: their usernames and e-mail addresses, and the name or e-mail address of the admin who granted
+            it. It holds them in memory while the page is open and never stores them on the device, and it sends
+            Platform the removals of access you ask for. When you search the directory to give someone access, the
+            search text goes to Platform, which searches Keycloak, and the app shows the usernames, names, e-mail
+            addresses, enabled state and Studio role of the users found. It keeps them in memory only while the screen
+            is open, keeps no search history and stores none of it, and it sends Platform the access you give or change:
+            the user, the level and the expiry. In Platform mode the app also sends Platform the enabling or disabling
+            of a connection that you ask for, and nothing else about that connection. In Platform mode the app shows the
+            audit log of the governed queries: the users who ran them (their usernames and Keycloak ids), the
+            connections, the statement text, which can carry data from the databases, the database error messages and
+            the times. It holds them in memory while the audit page is open and never stores them on the device, and it
+            sends Platform the filters you set, the statement search text included.
           </li>
           <li>
             <strong>Sentry</strong>, a crash reporting service, but only when the build was made with a Sentry project

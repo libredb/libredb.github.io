@@ -23,57 +23,41 @@ import { site } from '../lib/site';
       <section class="sup__block" aria-labelledby="cur-h">
         <div class="sup__blockhead">
           <p class="sup__kicker">{p.empty.kicker}</p>
-          {
-            supporters.length === 0 ? (
-              <>
-                <h2 class="sup__h" id="cur-h">
-                  {p.empty.headline}
-                </h2>
-                <p class="sup__blocklead">{p.empty.body}</p>
-              </>
-            ) : (
+          {supporters.length === 0 ? (
+            <>
               <h2 class="sup__h" id="cur-h">
-                Supporting the project today
+                {p.empty.headline}
               </h2>
-            )
-          }
+              <p class="sup__blocklead">{p.empty.body}</p>
+            </>
+          ) : (
+            <h2 class="sup__h" id="cur-h">Supporting the project today</h2>
+          )}
         </div>
 
-        {
-          supporters.length > 0 && (
-            <ul class="sup__list">
-              {supporters.map((s) => (
-                <li>
-                  {/* alt="" on purpose: the <h3> right below carries the name,
+        {supporters.length > 0 && <ul class="sup__list">
+          {supporters.map((s) => <li>
+            {/* alt="" on purpose: the <h3> right below carries the name,
                       so a described logo would announce the supporter twice. */}
-                  {s.logo && (
-                    <img
-                      class="sup__logo"
-                      src={s.logo}
-                      alt=""
-                      width={s.logoSize?.w}
-                      height={s.logoSize?.h}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <h3>
-                    <a href={s.href} target="_blank" rel="noreferrer">
-                      {s.name} ↗
-                    </a>
-                  </h3>
-                  <p>{s.role}</p>
-                  {s.badge && <p class="sup__badge">{s.badge}</p>}
-                  {s.since && (
-                    <p class="sup__since">
-                      Since <time datetime={s.since}>{s.since}</time>
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )
-        }
+            {s.logo && (
+              <img
+                class="sup__logo"
+                src={s.logo}
+                alt=""
+                width={s.logoSize?.w}
+                height={s.logoSize?.h}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <h3>
+              <a href={s.href} target="_blank" rel="noreferrer"> {s.name} ↗ </a>
+            </h3>
+            <p>{s.role}</p>
+            {s.badge && <p class="sup__badge">{s.badge}</p>}
+            {s.since && <p class="sup__since">Since <time datetime={s.since}>{s.since}</time></p>}
+          </li>)}
+        </ul>}
       </section>
 
       <!-- What support pays for ---------------------------------------------- -->
@@ -85,14 +69,10 @@ import { site } from '../lib/site';
         </div>
 
         <ul class="sup__cards">
-          {
-            p.needs.map((n) => (
-              <li>
-                <h3>{n.t}</h3>
-                <p>{n.d}</p>
-              </li>
-            ))
-          }
+          {p.needs.map((n) => <li>
+            <h3>{n.t}</h3>
+            <p>{n.d}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -105,14 +85,10 @@ import { site } from '../lib/site';
         </div>
 
         <ul class="sup__cards">
-          {
-            p.attribution.map((a) => (
-              <li>
-                <h3>{a.t}</h3>
-                <p>{a.d}</p>
-              </li>
-            ))
-          }
+          {p.attribution.map((a) => <li>
+            <h3>{a.t}</h3>
+            <p>{a.d}</p>
+          </li>)}
         </ul>
       </section>
 

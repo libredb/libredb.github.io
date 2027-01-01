@@ -57,10 +57,9 @@ const channels = [
       <section class="doc__panel" aria-labelledby="ven-h">
         <h2 id="ven-h">The vendor of record</h2>
         <p>
-          LibreDB Studio is developed, published and supported by <strong>{VENDOR.legalName}</strong> ({
-            VENDOR.tradeName
-          }), a company registered in Türkiye. LibreDB is the product brand; {VENDOR.tradeName} is the legal entity behind
-          the commitment on this page.
+          LibreDB Studio is developed, published and supported by <strong>{VENDOR.legalName}</strong>
+          ({VENDOR.tradeName}), a company registered in Türkiye. LibreDB is the product brand; {VENDOR.tradeName} is the
+          legal entity behind the commitment on this page.
         </p>
         <p class="sup__addr">{VENDOR_ADDRESS_FULL}</p>
         <p class="sup__addr">
@@ -70,9 +69,11 @@ const channels = [
 
       <p class="doc__lead sup__commit">
         <strong
-          >{VENDOR.tradeName} supports {site.name} on every platform and runtime version listed below, at no charge.</strong
-        > Support is available in English and Turkish. Nothing on this page is sold; it is the commitment the publisher stands
-        behind, published so a certification reviewer can check it.
+          >{VENDOR.tradeName} supports {site.name} on every platform and runtime version listed below, at no
+          charge.</strong
+        >
+        Support is available in English and Turkish. Nothing on this page is sold; it is the commitment the publisher
+        stands behind, published so a certification reviewer can check it.
       </p>
 
       <!-- Platforms ---------------------------------------------------------- -->
@@ -92,26 +93,23 @@ const channels = [
               </tr>
             </thead>
             <tbody>
-              {
-                platforms.map((p) => (
-                  <tr>
-                    <th scope="row">{p.component}</th>
-                    <td class="doc__nowrap" data-label="Supported">
-                      {p.supported}
-                    </td>
-                    <td data-label="Validated">{p.validated}</td>
-                  </tr>
-                ))
-              }
+              {platforms.map((p) => <tr>
+                <th scope="row">{p.component}</th>
+                <td class="doc__nowrap" data-label="Supported">
+                  {p.supported}
+                </td>
+                <td data-label="Validated">{p.validated}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>
 
         <p class="doc__fine">
-          <strong>Supported</strong> is what the commitment above covers. <strong>Validated</strong> is what has been exercised
-          end to end with a published result; an em dash means the same support terms apply, but no test run is published
-          yet. The chart uses only core Kubernetes APIs and carries no distribution-specific dependencies, so the version
-          floor comes from its <code>kubeVersion</code> constraint rather than from any distribution's features.
+          <strong>Supported</strong> is what the commitment above covers. <strong>Validated</strong> is what has been
+          exercised end to end with a published result; an em dash means the same support terms apply, but no test run
+          is published yet. The chart uses only core Kubernetes APIs and carries no distribution-specific dependencies,
+          so the version floor comes from its <code>kubeVersion</code> constraint rather than from any distribution's
+          features.
           <a href={RANCHER_DOCS} target="_blank" rel="noreferrer">Deployment and validation record ↗</a>
         </p>
       </section>
@@ -123,24 +121,18 @@ const channels = [
           <h2 class="doc__h" id="run-h">What it runs on</h2>
         </div>
         <dl class="doc__defs">
-          {
-            runtimes.map((r) => (
-              <div class="doc__def">
-                <dt>{r.runtime}</dt>
-                <dd>
-                  {r.detail}
-                  {r.href && (
-                    <>
-                      {' '}
-                      <a href={r.href} target="_blank" rel="noreferrer">
-                        {r.linkLabel} ↗
-                      </a>
-                    </>
-                  )}
-                </dd>
-              </div>
-            ))
-          }
+          {runtimes.map((r) => <div class="doc__def">
+            <dt>{r.runtime}</dt>
+            <dd>
+              {r.detail}
+              {r.href && (
+                <>
+                  {' '}
+                  <a href={r.href} target="_blank" rel="noreferrer"> {r.linkLabel} ↗ </a>
+                </>
+              )}
+            </dd>
+          </div>)}
         </dl>
       </section>
 
@@ -151,14 +143,10 @@ const channels = [
           <h2 class="doc__h" id="scope-h">What support covers</h2>
         </div>
         <ul class="doc__cards">
-          {
-            scope.map((s) => (
-              <li class="doc__card">
-                <h3>{s.area}</h3>
-                <p>{s.detail}</p>
-              </li>
-            ))
-          }
+          {scope.map((s) => <li class="doc__card">
+            <h3>{s.area}</h3>
+            <p>{s.detail}</p>
+          </li>)}
         </ul>
       </section>
 
@@ -173,15 +161,9 @@ const channels = [
           </p>
         </div>
         <ul class="doc__list">
-          {
-            listings.map((l) => (
-              <li>
-                <a href={l.href} target="_blank" rel="noreferrer">
-                  {l.name} ↗
-                </a>
-              </li>
-            ))
-          }
+          {listings.map((l) => <li>
+            <a href={l.href} target="_blank" rel="noreferrer"> {l.name} ↗ </a>
+          </li>)}
         </ul>
       </section>
 
@@ -192,19 +174,15 @@ const channels = [
           <h2 class="doc__h" id="chan-h">How to reach us</h2>
         </div>
         <dl class="doc__defs">
-          {
-            channels.map((c) => (
-              <div class="doc__def">
-                <dt>{c.need}</dt>
-                <dd>
-                  <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                    {c.label}
-                    {c.external ? ' ↗' : ''}
-                  </a>
-                </dd>
-              </div>
-            ))
-          }
+          {channels.map((c) => <div class="doc__def">
+            <dt>{c.need}</dt>
+            <dd>
+              <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                {c.label}
+                {c.external ? ' ↗' : ''}
+              </a>
+            </dd>
+          </div>)}
         </dl>
         <p class="doc__fine">
           A vulnerability goes to the address in the security policy, never into a public issue — the policy exists so a

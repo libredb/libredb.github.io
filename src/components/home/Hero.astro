@@ -33,24 +33,18 @@ const DEMO_MOBILE = '/demo/libredb-studio-demo-mobile.html';
         {
           /* the space between words is emitted explicitly: adjacent {map} output
              leaves no text node at all, so the words would render welded together */
-          line1.map(({ w, delay }, i) => (
-            <Fragment>
-              {i ? ' ' : null}
-              <span style={`--d:${delay}s`}>{w}</span>
-            </Fragment>
-          ))
+          line1.map(({ w, delay }, i) => <Fragment>
+            {i ? ' ' : null}
+            <span style={`--d:${delay}s`}>{w}</span>
+          </Fragment>)
         }
         <br />
-        {
-          line2.map(({ w, delay }, i) => (
-            <Fragment>
-              {i ? ' ' : null}
-              <span class="u-grad-brand" style={`--d:${delay}s`}>
-                {w}
-              </span>
-            </Fragment>
-          ))
-        }
+        {line2.map(({ w, delay }, i) => <Fragment>
+          {i ? ' ' : null}
+          <span class="u-grad-brand" style={`--d:${delay}s`}>
+            {w}
+          </span>
+        </Fragment>)}
       </h1>
 
       <p class="hero__sub">{hero.sub}</p>
@@ -91,7 +85,8 @@ const DEMO_MOBILE = '/demo/libredb-studio-demo-mobile.html';
             loading="lazy"
             data-demo
             data-demo-desktop={DEMO_DESKTOP}
-            data-demo-mobile={DEMO_MOBILE}></iframe>
+            data-demo-mobile={DEMO_MOBILE}
+          ></iframe>
         </div>
         <button class="hero__expand" type="button" data-demo-expand aria-label="Expand the product tour">
           <span class="hero__expand-icon" aria-hidden="true">

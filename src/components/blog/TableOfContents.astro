@@ -8,22 +8,14 @@ const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-{
-  items.length > 1 && (
-    <nav class="toc" aria-labelledby="toc-title">
-      <p class="toc__title" id="toc-title">
-        On this page
-      </p>
-      <ol class="toc__list">
-        {items.map((h) => (
-          <li class="toc__item" data-depth={h.depth}>
-            <a href={`#${h.slug}`}>{h.text}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
+{items.length > 1 && <nav class="toc" aria-labelledby="toc-title">
+  <p class="toc__title" id="toc-title">On this page</p>
+  <ol class="toc__list">
+    {items.map((h) => <li class="toc__item" data-depth={h.depth}>
+      <a href={`#${h.slug}`}>{h.text}</a>
+    </li>)}
+  </ol>
+</nav>}
 
 <script>
   import '../../scripts/toc';

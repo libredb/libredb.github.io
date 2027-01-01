@@ -19,49 +19,41 @@ import { featuredEngines, defaultEngineId } from '../../data/engines';
     </div>
 
     <div data-rv class="db__grid" role="tablist" aria-label="Supported database engines">
-      {
-        featuredEngines.map((e) => (
-          <button type="button" class="hex" data-switch-trigger={e.id}>
-            <span class="hex__ring">
-              <span class="hex__plate">
-                <img src={e.logo} alt="" width="36" height="36" loading="lazy" />
-              </span>
-            </span>
-            <span class="hex__name">{e.name}</span>
-          </button>
-        ))
-      }
+      {featuredEngines.map((e) => <button type="button" class="hex" data-switch-trigger={e.id}>
+        <span class="hex__ring">
+          <span class="hex__plate">
+            <img src={e.logo} alt="" width="36" height="36" loading="lazy" />
+          </span>
+        </span>
+        <span class="hex__name">{e.name}</span>
+      </button>)}
     </div>
 
     <div class="db__detail">
-      {
-        featuredEngines.map((e) => (
-          <div class="db__panel" data-switch-panel={e.id} hidden={e.id !== defaultEngineId}>
-            <article class="db__card">
-              <div class="db__cardhead">
-                <span class="hex__plate hex__plate--sm">
-                  <img src={e.logo} alt="" width="24" height="24" loading="lazy" />
-                </span>
-                <h3 class="db__name">{e.name}</h3>
-                <span class="db__cat">{e.cat}</span>
-              </div>
-              <p class="db__desc">{e.desc}</p>
-              <dl class="db__specs">
-                <dt>TRANSPORT</dt>
-                <dd>{e.tr}</dd>
-                <dt>REFERENCE</dt>
-                <dd>{e.document}</dd>
-              </dl>
-            </article>
-
-            <article class="db__card">
-              <h4 class="db__notdo">{databases.notDoTitle}</h4>
-              <p class="db__notdotext">{e.not}</p>
-              <p class="db__notdonote">{databases.notDoNote}</p>
-            </article>
+      {featuredEngines.map((e) => <div class="db__panel" data-switch-panel={e.id} hidden={e.id !== defaultEngineId}>
+        <article class="db__card">
+          <div class="db__cardhead">
+            <span class="hex__plate hex__plate--sm">
+              <img src={e.logo} alt="" width="24" height="24" loading="lazy" />
+            </span>
+            <h3 class="db__name">{e.name}</h3>
+            <span class="db__cat">{e.cat}</span>
           </div>
-        ))
-      }
+          <p class="db__desc">{e.desc}</p>
+          <dl class="db__specs">
+            <dt>TRANSPORT</dt>
+            <dd>{e.tr}</dd>
+            <dt>REFERENCE</dt>
+            <dd>{e.document}</dd>
+          </dl>
+        </article>
+
+        <article class="db__card">
+          <h4 class="db__notdo">{databases.notDoTitle}</h4>
+          <p class="db__notdotext">{e.not}</p>
+          <p class="db__notdonote">{databases.notDoNote}</p>
+        </article>
+      </div>)}
     </div>
 
     <p class="db__foot">

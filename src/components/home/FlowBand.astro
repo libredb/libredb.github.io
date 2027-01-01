@@ -49,36 +49,24 @@ const modes = ['out', 'in'] as const;
 
         <div class="diag__wire">
           <span class="diag__line" aria-hidden="true"></span>
-          {
-            modes.map((m) => (
-              <span class="diag__chip" data-switch-panel={m} hidden={m !== 'out'}>
-                {flowBand[m].chip}
-              </span>
-            ))
-          }
+          {modes.map((m) => <span class="diag__chip" data-switch-panel={m} hidden={m !== 'out'}>
+            {flowBand[m].chip}
+          </span>)}
         </div>
 
         <div class="diag__dest">
-          {
-            modes.map((m) => (
-              <div data-switch-panel={m} hidden={m !== 'out'}>
-                <p class="diag__kicker">{flowBand[m].destKicker}</p>
-                <p class="diag__name">{flowBand[m].destTitle}</p>
-                <p class="diag__meta">{flowBand[m].destSub}</p>
-              </div>
-            ))
-          }
+          {modes.map((m) => <div data-switch-panel={m} hidden={m !== 'out'}>
+            <p class="diag__kicker">{flowBand[m].destKicker}</p>
+            <p class="diag__name">{flowBand[m].destTitle}</p>
+            <p class="diag__meta">{flowBand[m].destSub}</p>
+          </div>)}
         </div>
       </div>
 
       <p class="flow__caption" role="status">
-        {
-          modes.map((m) => (
-            <span data-switch-panel={m} hidden={m !== 'out'}>
-              {flowBand[m].caption}
-            </span>
-          ))
-        }
+        {modes.map((m) => <span data-switch-panel={m} hidden={m !== 'out'}>
+          {flowBand[m].caption}
+        </span>)}
       </p>
 
       <div class="flow__specs">

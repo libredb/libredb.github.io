@@ -16,13 +16,9 @@ import { site } from '../../lib/site';
     <div class="pd__stage" data-switch="demo" data-switch-role="tab" data-switch-active="tour">
       <div class="pd__bar">
         <div class="pd__tabs" role="tablist" aria-label="Product views">
-          {
-            product.tabs.map((t) => (
-              <button type="button" class="pd__tab" data-switch-trigger={t.id}>
-                {t.label}
-              </button>
-            ))
-          }
+          {product.tabs.map((t) => <button type="button" class="pd__tab" data-switch-trigger={t.id}>
+            {t.label}
+          </button>)}
         </div>
         <button type="button" class="pd__replay" data-sql-replay>{product.replay}</button>
       </div>
@@ -30,13 +26,9 @@ import { site } from '../../lib/site';
       <div data-rv class="pd__win">
         <div class="pd__chrome">
           <span class="pd__dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          {
-            product.tabs.map((t) => (
-              <span class="pd__chip" data-switch-panel={t.id} hidden={t.id !== 'tour'}>
-                {t.chip}
-              </span>
-            ))
-          }
+          {product.tabs.map((t) => <span class="pd__chip" data-switch-panel={t.id} hidden={t.id !== 'tour'}>
+            {t.chip}
+          </span>)}
           <span class="pd__plus" aria-hidden="true">+</span>
           <span class="pd__spacer"></span>
           <span class="pd__conn"><span class="pd__live" aria-hidden="true"></span>{product.connection}</span>
@@ -44,7 +36,11 @@ import { site } from '../../lib/site';
 
         <!-- product tour -->
         <div class="pd__panel pd__panel--tour" data-switch-panel="tour">
-          <iframe src={site.links.demoTour} title="LibreDB Studio live tour" loading="lazy" referrerpolicy="no-referrer"
+          <iframe
+            src={site.links.demoTour}
+            title="LibreDB Studio live tour"
+            loading="lazy"
+            referrerpolicy="no-referrer"
           ></iframe>
         </div>
 
@@ -52,31 +48,28 @@ import { site } from '../../lib/site';
         <div class="pd__panel pd__editor" data-switch-panel="editor" hidden data-sql>
           <div class="ed__tree">
             <p class="ed__filter">⌘K filter tables…</p>
-            {
-              demoTree.map((n) =>
-                n.kind === 'schema' ? (
-                  <p class="ed__schema">{n.label}</p>
-                ) : n.kind === 'table' ? (
-                  <p class="ed__table" data-active={'active' in n && n.active ? 'true' : undefined}>
-                    <>
-                      <span>{n.label}</span>
-                      <span class="ed__count">{'count' in n ? n.count : ''}</span>
-                    </>
-                  </p>
-                ) : (
-                  <p class="ed__col">
-                    {n.label} <span data-tone={'tone' in n ? n.tone : 'plain'}>{'type' in n ? n.type : ''}</span>
-                  </p>
-                ),
-              )
-            }
+            {demoTree.map((n) =>
+              n.kind === 'schema' ? (
+                <p class="ed__schema">{n.label}</p>
+              ) : n.kind === 'table' ? (
+                <p class="ed__table" data-active={'active' in n && n.active ? 'true' : undefined}>
+                  <>
+                    <span>{n.label}</span>
+                    <span class="ed__count">{'count' in n ? n.count : ''}</span>
+                  </>
+                </p>
+              ) : (
+                <p class="ed__col">
+                  {n.label} <span data-tone={'tone' in n ? n.tone : 'plain'}>{'type' in n ? n.type : ''}</span>
+                </p>
+              ),
+            )}
           </div>
 
           <div class="ed__main">
             <div class="ed__code">
               <p class="ed__gutter" aria-hidden="true">1<br />2<br />3<br />4<br />5<br />6<br />7</p>
-              <pre
-                class="ed__pre"><code>{demoSql.map(([tone, text]) => (
+              <pre class="ed__pre"><code>{demoSql.map(([tone, text]) => (
                 <span data-sql-chunk data-tone={tone}>{text}</span>
               ))}<span class="ed__caret" data-sql-caret hidden /></code></pre>
             </div>
@@ -93,18 +86,14 @@ import { site } from '../../lib/site';
                 <div class="ed__row ed__row--head">
                   <span>id</span><span>email</span><span>total_cents</span><span>created_at</span>
                 </div>
-                {
-                  demoRows.map((r) => (
-                    <div class="ed__row">
-                      <>
-                        <span class="ed__dim">{r.id}</span>
-                        <span>{r.email}</span>
-                        <span>{r.total}</span>
-                        <span>{r.at}</span>
-                      </>
-                    </div>
-                  ))
-                }
+                {demoRows.map((r) => <div class="ed__row">
+                  <>
+                    <span class="ed__dim">{r.id}</span>
+                    <span>{r.email}</span>
+                    <span>{r.total}</span>
+                    <span>{r.at}</span>
+                  </>
+                </div>)}
               </div>
             </div>
           </div>
@@ -114,31 +103,23 @@ import { site } from '../../lib/site';
         <div class="pd__panel pd__er" data-switch-panel="diagram" hidden>
           <div class="er__canvas">
             <svg viewBox="0 0 660 360" class="er__svg" aria-hidden="true">
-              {
-                erPaths.map((p) => (
-                  <path
-                    d={p.d}
-                    stroke="var(--primary-600)"
-                    stroke-width="1.5"
-                    stroke-dasharray="3 5"
-                    style={`animation:lbFlow ${p.dur} linear infinite`}
-                  />
-                ))
-              }
+              {erPaths.map((p) => (
+                <path
+                  d={p.d}
+                  stroke="var(--primary-600)"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 5"
+                  style={`animation:lbFlow ${p.dur} linear infinite`}
+                />
+              ))}
             </svg>
-            {
-              erTables.map((t) => (
-                <div class="er__table" style={`left:${t.left}px;top:${t.top}px;width:${t.width}px`}>
-                  <p class="er__name">{t.name}</p>
-                  {t.cols.map((c) => (
-                    <p class="er__col">
-                      <span>{c.n}</span>
-                      <span data-tone={c.tone}>{c.t}</span>
-                    </p>
-                  ))}
-                </div>
-              ))
-            }
+            {erTables.map((t) => <div class="er__table" style={`left:${t.left}px;top:${t.top}px;width:${t.width}px`}>
+              <p class="er__name">{t.name}</p>
+              {t.cols.map((c) => <p class="er__col">
+                <span>{c.n}</span>
+                <span data-tone={c.tone}>{c.t}</span>
+              </p>)}
+            </div>)}
             <p class="er__note">{product.diagramNote}</p>
           </div>
         </div>
@@ -146,31 +127,23 @@ import { site } from '../../lib/site';
         <!-- health -->
         <div class="pd__panel pd__health" data-switch-panel="health" hidden>
           <div class="hl__stats">
-            {
-              healthStats.map((s) => (
-                <div class="hl__stat">
-                  <p class="hl__label">{s.label}</p>
-                  <p class="hl__value">{s.value}</p>
-                  <span class="hl__bar" aria-hidden="true">
-                    <span style={`width:${s.fill}%`} />
-                  </span>
-                </div>
-              ))
-            }
+            {healthStats.map((s) => <div class="hl__stat">
+              <p class="hl__label">{s.label}</p>
+              <p class="hl__value">{s.value}</p>
+              <span class="hl__bar" aria-hidden="true">
+                <span style={`width:${s.fill}%`} />
+              </span>
+            </div>)}
           </div>
           <div class="hl__slow">
             <p class="hl__label">{slowQueries.title}</p>
-            {
-              slowQueries.rows.map((r) => (
-                <p class="hl__row">
-                  <span class="hl__sql">{r.sql}</span>
-                  <span class="hl__track" aria-hidden="true">
-                    <span data-tone={r.tone} style={`width:${r.fill}%`} />
-                  </span>
-                  <span class="hl__ms">{r.ms}</span>
-                </p>
-              ))
-            }
+            {slowQueries.rows.map((r) => <p class="hl__row">
+              <span class="hl__sql">{r.sql}</span>
+              <span class="hl__track" aria-hidden="true">
+                <span data-tone={r.tone} style={`width:${r.fill}%`} />
+              </span>
+              <span class="hl__ms">{r.ms}</span>
+            </p>)}
             <p class="hl__note">{slowQueries.note}</p>
           </div>
         </div>
@@ -182,7 +155,8 @@ import { site } from '../../lib/site';
               src={site.links.demoMobile}
               title="LibreDB Studio on mobile"
               loading="lazy"
-              referrerpolicy="no-referrer"></iframe>
+              referrerpolicy="no-referrer"
+            ></iframe>
           </div>
           <div class="mb__copy">
             <p class="mb__eyebrow">{product.mobile.eyebrow}</p>

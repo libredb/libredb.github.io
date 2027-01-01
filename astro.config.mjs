@@ -40,6 +40,8 @@ export default defineConfig({
   // Astro 7 defaults compressHTML to 'jsx', which strips newline-containing
   // whitespace between inline elements. That silently welded the hero headline
   // into "Youcreatedthedatabase." — see tests/dist-smoke.test.ts.
+  // `astroCompressHTML` in .prettierrc.json says the same to the formatter, so that
+  // a line it breaks adds no space to a page. Change both together.
   compressHTML: true,
 
   // one shared, cacheable stylesheet beats re-inlining ~100KB on every page

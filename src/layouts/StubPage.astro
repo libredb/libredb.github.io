@@ -23,20 +23,16 @@ const external = (h: string) => /^https?:/i.test(h);
       <h1 class="stub__title" id="stub-title">{heading}</h1>
       <p class="stub__intro">{intro}</p>
       <p class="stub__actions">
-        <a class="stub__cta" href={cta.href} {...external(cta.href) ? { target: '_blank', rel: 'noreferrer' } : {}}
+        <a class="stub__cta" href={cta.href} {...(external(cta.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
           >{cta.label}</a
         >
-        {
-          secondary && (
-            <a
-              class="stub__ghost"
-              href={secondary.href}
-              {...(external(secondary.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-            >
-              {secondary.label}
-            </a>
-          )
-        }
+        {secondary && <a
+          class="stub__ghost"
+          href={secondary.href}
+          {...(external(secondary.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+        >
+          {secondary.label}
+        </a>}
       </p>
       <slot />
     </div>
