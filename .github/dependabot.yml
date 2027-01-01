@@ -48,6 +48,9 @@ updates:
         versions: ['>=7']
       # outstatic pins this exact version as a peer dependency.
       - dependency-name: 'tailwindcss'
+      # The major version follows the Node.js that runs the app, 24 in ci.yml.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types:
