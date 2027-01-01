@@ -29,9 +29,9 @@ const yaml = readFileSync('src/data/docker-compose.example.yml', 'utf8');
  */
 const envBlock = (() => {
   const start = yaml.indexOf('    environment:');
-  const end = yaml.indexOf('    # volumes:', start);
+  const end = yaml.indexOf('\n    volumes:', start);
   expect(start, 'the environment block moved').toBeGreaterThan(-1);
-  expect(end, 'the volumes comment that ends the block moved').toBeGreaterThan(start);
+  expect(end, 'the volumes key that ends the block moved').toBeGreaterThan(start);
   return yaml.slice(start, end);
 })();
 
@@ -58,7 +58,14 @@ describe('the compose file is intact', () => {
   });
 
   it('hardcodes no secret value', () => {
-    for (const key of ['ADMIN_PASSWORD', 'JWT_SECRET', 'USER_PASSWORD', 'LLM_API_KEY', 'OIDC_CLIENT_SECRET']) {
+    for (const key of [
+      'ADMIN_PASSWORD',
+      'JWT_SECRET',
+      'USER_PASSWORD',
+      'STORAGE_ENCRYPTION_KEY',
+      'LLM_API_KEY',
+      'OIDC_CLIENT_SECRET',
+    ]) {
       const line = new RegExp(`^\\s*#?\\s*${key}: (?!\\$\\{)(?!$).+$`, 'm');
       expect(yaml, `${key} has a literal value`).not.toMatch(line);
     }
@@ -118,6 +125,15 @@ describe('the table on the page matches the file', () => {
       expect(live, `${v.name} is ${live ? 'live' : 'commented'} in the file but labelled "${v.state}"`).toBe(
         v.state === 'active',
       );
+    }
+  });
+
+  it('states the default the file falls back to', () => {
+    // The table said STORAGE_PROVIDER is local for as long as the copy was old; a
+    // newer copy beside an unchanged table would have said so again.
+    for (const v of documented) {
+      const fallback = new RegExp(`^\\s*#?\\s*${v.name}: \\$\\{${v.name}:-(.*)\\}(?: {2,}#.*)?$`, 'm').exec(envBlock);
+      if (fallback) expect(v.def, v.name).toBe(fallback[1] || 'empty');
     }
   });
 

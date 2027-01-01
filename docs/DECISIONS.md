@@ -411,9 +411,9 @@ Each of these was a live failure here, not a hypothetical. Each has a test.
 ## The compose file is upstream's, with listed comment fixes
 
 `src/data/docker-compose.example.yml` was a verbatim copy of libredb-studio's
-file. At 0.18.2 four of its comments were false (the image's Node version, what
-happens without ADMIN_PASSWORD, which providers read LLM_API_URL, and the claim
-that every supported variable is listed). The studio repository is not edited
+file. Some of its comments are false: at 2.9.0 the image's Node version, what
+happens without ADMIN_PASSWORD, and which providers read LLM_API_URL. The studio
+repository is not edited
 from this site, so the site copy corrects those comments and lists each one in
 `upstreamCompose` (`src/data/compose.ts`). `tests/compose.test.ts` reverts the
 listed lines and checks the result against the upstream file's SHA-256, so any

@@ -37,7 +37,7 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'auth',
     title: 'Authentication',
-    note: 'The local email/password provider. This compose file refuses to start until ADMIN_PASSWORD and JWT_SECRET are set in .env. Studio on its own generates both on first start and prints the admin password to the log once; the file asks for them so the values are yours.',
+    note: 'The local email/password provider. This compose file refuses to start until ADMIN_PASSWORD and JWT_SECRET are set in .env. Studio on its own generates both on first start and prints the admin password to the log once; the file asks for them so the values are yours. They seed the accounts on the first start only: with the SQLite store this file sets, change them later under Admin, Accounts.',
     vars: [
       {
         name: 'ADMIN_EMAIL',
@@ -49,6 +49,12 @@ export const composeGroups: ComposeGroup[] = [
         name: 'ADMIN_PASSWORD',
         def: 'required',
         desc: 'Admin password. Unset, docker compose up stops with an error before the container starts.',
+        state: 'active',
+      },
+      {
+        name: 'ADMIN_PASSWORD_RESET',
+        def: 'empty',
+        desc: 'true for one start gives the admin account that exists already the password in ADMIN_PASSWORD. Remove it afterwards: every start applies it while it is set.',
         state: 'active',
       },
       {
@@ -66,8 +72,14 @@ export const composeGroups: ComposeGroup[] = [
       {
         name: 'JWT_SECRET',
         def: 'required',
-        desc: 'Signing secret, minimum 32 characters. Generate one with openssl rand -base64 32.',
+        desc: 'Signing secret, minimum 32 characters. Generate one with openssl rand -base64 32. Keep it: it also opens the saved database passwords, unless STORAGE_ENCRYPTION_KEY is set.',
         state: 'active',
+      },
+      {
+        name: 'STORAGE_ENCRYPTION_KEY',
+        def: '—',
+        desc: 'A key of its own for the saved database passwords, minimum 32 characters. Set it before the first start: a key added later cannot open what is saved already.',
+        state: 'commented',
       },
       {
         name: 'NEXT_PUBLIC_AUTH_PROVIDER',
@@ -80,7 +92,7 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'oidc',
     title: 'OIDC single sign-on',
-    note: "Only read when NEXT_PUBLIC_AUTH_PROVIDER=oidc. Studio's OIDC guide has setup examples for Auth0, Keycloak, Okta, Microsoft Entra ID and Zitadel. The Keycloak steps are verified on Keycloak 26.4 and ship as a local demo stack; the others are configuration examples, and Okta's logout has not been tried against a live tenant.",
+    note: "Only read when NEXT_PUBLIC_AUTH_PROVIDER=oidc. Studio's OIDC guide has the settings for Auth0, Keycloak, Okta, Microsoft Entra ID, Zitadel and Google, and a Keycloak demo stack to try it on your own machine. The Keycloak steps were measured on Keycloak 26.4; for the others the guide names no version they were tried on.",
     vars: [
       {
         name: 'OIDC_ISSUER',
@@ -118,24 +130,30 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'storage',
     title: 'Storage',
-    note: 'Where saved connections and configuration live. The default keeps them in the browser. A first start also adds two editable sample connections, on by default; .env.example has the switches that turn them off.',
+    note: 'Where saved connections, accounts and settings live. The file keeps them in SQLite on the libredb-data volume, so they outlive the container; docker compose down -v deletes them. A first start also adds two editable sample connections, on by default; .env.example has the switches that turn them off.',
     vars: [
       {
         name: 'STORAGE_PROVIDER',
-        def: 'local',
-        desc: 'local (browser storage, zero config), sqlite (one server file), or postgres (shared across replicas).',
+        def: 'sqlite',
+        desc: 'sqlite (one server file), libredb (one LibreDB file, for a single Studio process), postgres (shared across replicas), or local (browser storage, nothing on the server).',
         state: 'active',
       },
       {
         name: 'STORAGE_SQLITE_PATH',
         def: '/app/data/libredb-storage.db',
-        desc: 'Where the SQLite file goes. Mount the data volume too, or it dies with the container.',
+        desc: 'Where the SQLite file goes. Outside /app/data it is not on the volume and dies with the container.',
+        state: 'commented',
+      },
+      {
+        name: 'STORAGE_LIBREDB_PATH',
+        def: '/app/data/libredb-storage.libredb',
+        desc: 'Where the LibreDB file goes, with STORAGE_PROVIDER=libredb.',
         state: 'commented',
       },
       {
         name: 'STORAGE_POSTGRES_URL',
-        def: 'postgresql://postgres:postgres@libredb-postgres:5432/libredb_storage?sslmode=disable',
-        desc: 'Connection string for the postgres provider. The file ships a matching optional postgres:18 service.',
+        def: 'postgresql://postgres:${STORAGE_POSTGRES_PASSWORD}@libredb-postgres:5432/libredb_storage?sslmode=disable',
+        desc: 'Connection string for the postgres provider. The file ships a matching optional postgres:18 service, and both take STORAGE_POSTGRES_PASSWORD from .env.',
         state: 'commented',
       },
     ],
@@ -143,20 +161,42 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'llm',
     title: 'AI model',
-    note: 'Optional. Configure a model here and natural-language querying appears; leave it out and Studio is a plain editor.',
+    note: 'Optional. Configure a model here, or under Admin, Settings unless STORAGE_PROVIDER is local, and natural-language querying appears; leave it out and Studio is a plain editor. A variable set here wins over the saved setting.',
     vars: [
-      { name: 'LLM_PROVIDER', def: 'gemini', desc: 'gemini, openai, ollama or custom.', state: 'commented' },
+      {
+        name: 'LLM_PROVIDER',
+        def: 'empty',
+        desc: 'gemini, openai, ollama or custom. Empty means gemini.',
+        state: 'commented',
+      },
       {
         name: 'LLM_API_KEY',
         def: '—',
-        desc: 'Required for gemini and openai. This is the only place Studio reads a model key from.',
+        desc: 'Required for gemini and openai.',
         state: 'commented',
       },
-      { name: 'LLM_MODEL', def: 'gemini-2.5-flash', desc: 'Model name.', state: 'commented' },
+      {
+        name: 'LLM_MODEL',
+        def: 'empty',
+        desc: "Model name. Empty means the provider's default model.",
+        state: 'commented',
+      },
       {
         name: 'LLM_API_URL',
         def: '—',
         desc: 'Required for custom, and read by every provider: an Ollama that is not on localhost:11434, e.g. http://host:11434/v1, or a proxy or regional endpoint for gemini.',
+        state: 'commented',
+      },
+      {
+        name: 'LLM_MODEL_EFFORT',
+        def: '—',
+        desc: 'openai only, and refused with any other provider: none, minimal, low, medium, high, xhigh or max. Which of them work depends on the model.',
+        state: 'commented',
+      },
+      {
+        name: 'LLM_CONTEXT_WINDOW',
+        def: '—',
+        desc: 'How many tokens the agent may count on, for example 32768. Unset, it uses the window the model server states.',
         state: 'commented',
       },
     ],
@@ -164,7 +204,7 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'agent',
     title: 'Agent runtime',
-    note: 'There is no switch that turns the agent on. It appears once a model is configured above and the ledger path is writable — which means an upgrade can hand an agent to a key you added for natural-language querying.',
+    note: 'There is no switch that turns the agent on. It appears once a model is configured, here or under Admin, Settings, and the ledger path is writable. An upgrade can therefore hand an agent to a key you added for natural-language querying.',
     vars: [
       {
         name: 'LIBREDB_AGENT_ENABLED',
@@ -189,7 +229,7 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'mcp',
     title: 'MCP server',
-    note: 'Off unless switched on. An AI client of your own reads schemas and runs read-only SQL at /api/mcp, with a token minted on the settings screen.',
+    note: "Off unless switched on, here or by an administrator under Admin, Settings. An AI client of your own reads schemas and runs bounded, read-only statements in each engine's own language at /api/mcp, with a token each person makes on the MCP page of their settings. Studio needs no AI model for it.",
     vars: [
       {
         name: 'LIBREDB_MCP_ENABLED',
@@ -220,7 +260,7 @@ export const composeGroups: ComposeGroup[] = [
   {
     id: 'passkeys',
     title: 'Passkeys',
-    note: 'Off unless PASSKEY_ORIGIN is set. Needs local sign-in and STORAGE_PROVIDER sqlite or postgres, since the server store keeps the passkey records.',
+    note: 'Off unless PASSKEY_ORIGIN is set. Needs local sign-in and any STORAGE_PROVIDER but local, since the server store keeps the passkey records.',
     vars: [
       {
         name: 'PASSKEY_ORIGIN',
@@ -261,44 +301,32 @@ docker compose up -d`;
  * re-apply only the corrections still needed, and update `tag` and `sha256`.
  */
 export const upstreamCompose = {
-  tag: '1.2.0',
-  sha256: '305c389ed153de7c9c1244fc62b1a3cf5d906bbab165f627a5ad006561963d85',
+  tag: '2.9.0',
+  sha256: 'd5a8d8305d57d21d240db5325698ded3f39651b5bc4a23df533e219288a66a01',
   corrections: [
     {
-      line: 14,
-      upstream: '# Every supported environment variable is listed below. Commonly-used ones are',
-      site: '# The variables most deployments use are listed below; .env.example has the rest.',
-      why: 'The file lists a subset of what Studio reads; .env.example is the full set.',
-    },
-    {
-      line: 15,
-      upstream: '# active; less-frequently-used ones are shown commented out — uncomment as needed.',
-      site: '# Commonly-used ones are active; others are commented out — uncomment as needed.',
-      why: 'Rewrapped with line 14.',
-    },
-    {
-      line: 33,
+      line: 37,
       upstream: '      # AUTHENTICATION — local provider. ADMIN_PASSWORD is required (without it',
       site: '      # AUTHENTICATION — local provider. ADMIN_PASSWORD is required here (without',
-      why: 'Rewrapped with line 34.',
+      why: 'Rewrapped with line 38.',
     },
     {
-      line: 34,
+      line: 38,
       upstream: '      # the login screen shows a clear config error); USER_* is optional.',
       site: '      # it docker compose refuses to start); USER_* is optional.',
       why: 'The file uses ${ADMIN_PASSWORD:?}, so compose stops before the container starts; Studio itself would generate a password (.env.example, ZERO-CONFIG BOOTSTRAP).',
     },
     {
-      line: 75,
+      line: 89,
       upstream: '      # LLM_API_URL: ${LLM_API_URL}                # ollama/custom only, e.g. http://host:11434/v1',
       site: '      # LLM_API_URL: ${LLM_API_URL}                # required for custom, read by every provider, e.g. http://host:11434/v1',
-      why: '.env.example: "required for the custom provider, and read by every kind" (Gemini reads it for a proxy or regional endpoint).',
+      why: 'src/lib/llm/providers: custom refuses to start without it, and gemini, openai and ollama each read it in place of their default address.',
     },
     {
-      line: 129,
+      line: 148,
       upstream: "    # Image runs as node:24.16.0-trixie-slim (no curl/wget) — use Node's built-in fetch.",
-      site: "    # Image runs as node:26.10.0-trixie-slim (no curl/wget) — use Node's built-in fetch.",
-      why: 'The Dockerfile at 0.18.3 builds the runner FROM node:26.10.0-trixie-slim.',
+      site: "    # Image runs as node:26.15.1-trixie-slim (no curl/wget) — use Node's built-in fetch.",
+      why: 'The Dockerfile at 2.9.0 builds the runner FROM node:26.15.1-trixie-slim.',
     },
   ],
 } as const;

@@ -7,6 +7,7 @@ import { site } from '../lib/site';
 const rawUrl = `${site.url}/docker-compose.example.yml`;
 const ghUrl = `${site.links.github}/blob/main/docker-compose.example.yml`;
 const envExampleUrl = `${site.links.github}/blob/main/.env.example`;
+const storageUrl = `${site.links.github}/blob/main/docs/STORAGE.md#an-upgrade-that-switched-to-sqlite`;
 
 /**
  * A three-token YAML pass, run at build time.
@@ -101,6 +102,12 @@ const schema = [
       <p class="dc__after">
         Studio is now on <code>http://localhost:3000</code>. Sign in with <code>admin@libredb.org</code> and the
         password you just wrote, then point it at a database on the same network.
+      </p>
+      <p class="dc__after">
+        Connections, accounts and settings are kept in SQLite on the <code>libredb-data</code> volume, and the container
+        may use 1 GiB of memory, which <code>mem_limit</code> changes. An older copy of this file, with
+        <code>local</code> in its <code>STORAGE_PROVIDER</code> line, kept that data in the browser;
+        <a href={storageUrl}>Studio's storage guide</a> says what moves when you replace it.
       </p>
 
       <!-- The file --------------------------------------------------------- -->
