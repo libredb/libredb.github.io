@@ -316,13 +316,14 @@ const schema = [
   .dc__pre--tall {
     max-height: 34rem;
   }
-  .dc__t--com {
+  /* the spans come from set:html, so they carry no scope attribute */
+  .dc__pre :global(.dc__t--com) {
     color: var(--console-comment);
   }
-  .dc__t--key {
+  .dc__pre :global(.dc__t--key) {
     color: var(--console-keyword);
   }
-  .dc__t--val {
+  .dc__pre :global(.dc__t--val) {
     color: var(--console-text-soft);
   }
 

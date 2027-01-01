@@ -162,6 +162,20 @@ describe('the quick start actually works', () => {
   });
 });
 
+describe('the file is coloured', () => {
+  it('has rules that reach the comments, keys and values', () => {
+    // The spans are a string set as HTML, so Astro gives them no scope attribute,
+    // and a scoped rule for them matched nothing for months.
+    const html = readFileSync('dist/docker-compose/index.html', 'utf8');
+    const sheets = [...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(`dist${m[1]}`, 'utf8'));
+    const css = [html, ...sheets].join('\n');
+    for (const kind of ['com', 'key', 'val']) {
+      expect(html, kind).toContain(`<span class="dc__t dc__t--${kind}">`);
+      expect(css, `no rule reaches .dc__t--${kind}`).toMatch(new RegExp(`\\.dc__t--${kind}\\{color:`));
+    }
+  });
+});
+
 describe('the mirror is actually served', () => {
   it('publishes the raw file byte-for-byte at the URL the quick start curls', () => {
     // Both the page and this file come from one `?raw` import, so the only way
