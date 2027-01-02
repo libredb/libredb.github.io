@@ -131,6 +131,10 @@ const CARDS: Record<string, Card> = {
   databend: { transport: 'HTTP query API' },
   databricks: { transport: 'SQL Statement Execution API' },
   db2: { transport: 'db2-node driver' },
+  dicomweb: {
+    transport: 'DICOMweb over HTTP',
+    desc: 'What an archive of medical images says about its studies, series and instances: a search in the standard’s own form, with the filters the measured archives read alike and every row checked against them, and the metadata of one study, series or instance. No image is fetched. DICOM® is the registered trademark of the National Electrical Manufacturers Association for its Standards publications relating to digital communications of medical information.',
+  },
   dremio: { transport: 'REST API' },
   druid: { transport: 'SQL over HTTP' },
   duckdb: { transport: 'File on the Studio server' },
