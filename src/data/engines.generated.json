@@ -1,8 +1,8 @@
 {
   "note": "Written by scripts/engines-from-manifests.mjs: edit a provider manifest, never this file.",
   "sources": {
-    "@libredb/provider-catalog": { "version": "1.70.0" },
-    "libredb/libredb-studio": { "commit": "10b77478cd66bcd1d368a4adfd9bc49759d77817" }
+    "@libredb/provider-catalog": { "version": "1.72.0" },
+    "libredb/libredb-studio": { "commit": "c6186ab6dfcfab290a6cfecabd596474d1f58406" }
   },
   "engines": [
     {
@@ -325,6 +325,25 @@
       "sshTunnel": true,
       "agentMode": true,
       "mcp": "statements",
+      "notRunAgainst": null,
+      "notMeasured": []
+    },
+    {
+      "typeId": "dicomweb",
+      "document": "providers/dicomweb/docs/dicomweb.md",
+      "summary": "Searches the studies, series and instances of an archive of medical images in the standard's own form, read page by page, with their metadata under the standard's words, each filter checked before it is sent and each row after, and no request outside of a closed table of reads.",
+      "port": 8042,
+      "readsSql": false,
+      "writeReach": "none",
+      "cancel": true,
+      "transaction": false,
+      "browse": true,
+      "plan": false,
+      "rowEdit": false,
+      "panels": [],
+      "sshTunnel": true,
+      "agentMode": false,
+      "mcp": "none",
       "notRunAgainst": null,
       "notMeasured": []
     },
