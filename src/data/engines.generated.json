@@ -1,8 +1,8 @@
 {
   "note": "Written by scripts/engines-from-manifests.mjs: edit a provider manifest, never this file.",
   "sources": {
-    "@libredb/provider-catalog": { "version": "1.68.0" },
-    "libredb/libredb-studio": { "commit": "2852dd28df754634008b9652fca675e2354e8f32" }
+    "@libredb/provider-catalog": { "version": "1.70.0" },
+    "libredb/libredb-studio": { "commit": "10b77478cd66bcd1d368a4adfd9bc49759d77817" }
   },
   "engines": [
     {
@@ -474,6 +474,25 @@
       "plan": false,
       "rowEdit": false,
       "panels": ["overview", "activeSessions", "tables", "storage"],
+      "sshTunnel": true,
+      "agentMode": false,
+      "mcp": "none",
+      "notRunAgainst": null,
+      "notMeasured": []
+    },
+    {
+      "typeId": "fhir",
+      "document": "providers/fhir/docs/fhir.md",
+      "summary": "Searches of a server that speaks HL7 FHIR in the standard's own form, read page by page, single records with their history and versions, the kinds of record with their filters as the object tree, and no request outside of a closed table of reads.",
+      "port": 8080,
+      "readsSql": false,
+      "writeReach": "none",
+      "cancel": true,
+      "transaction": false,
+      "browse": true,
+      "plan": false,
+      "rowEdit": false,
+      "panels": [],
       "sshTunnel": true,
       "agentMode": false,
       "mcp": "none",
