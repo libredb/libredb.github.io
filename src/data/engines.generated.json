@@ -1,8 +1,8 @@
 {
   "note": "Written by scripts/engines-from-manifests.mjs: edit a provider manifest, never this file.",
   "sources": {
-    "@libredb/provider-catalog": { "version": "1.72.0" },
-    "libredb/libredb-studio": { "commit": "c6186ab6dfcfab290a6cfecabd596474d1f58406" }
+    "@libredb/provider-catalog": { "version": "1.73.0" },
+    "libredb/libredb-studio": { "commit": "58a811f85314a30d21cf5e10cae7932045a50efb" }
   },
   "engines": [
     {
@@ -325,6 +325,25 @@
       "sshTunnel": true,
       "agentMode": true,
       "mcp": "statements",
+      "notRunAgainst": null,
+      "notMeasured": []
+    },
+    {
+      "typeId": "dgraph",
+      "document": "providers/dgraph/docs/dgraph.md",
+      "summary": "DQL queries whose nodes are read row by row as they come, the types, predicates and edges as the object tree, and no request outside of a closed table of reads and one sign-in.",
+      "port": 8080,
+      "readsSql": false,
+      "writeReach": "none",
+      "cancel": true,
+      "transaction": false,
+      "browse": true,
+      "plan": false,
+      "rowEdit": false,
+      "panels": ["overview", "tables"],
+      "sshTunnel": true,
+      "agentMode": false,
+      "mcp": "none",
       "notRunAgainst": null,
       "notMeasured": []
     },
