@@ -43,6 +43,7 @@ export const CATEGORIES = [
   'Platform',
   'Object store',
   'Office and CRM',
+  'Healthcare',
 ] as const;
 
 export type EngineCategory = (typeof CATEGORIES)[number];
@@ -147,6 +148,10 @@ const CARDS: Record<string, Card> = {
     desc: 'A subset of the etcdctl commands over the v3 gRPC API, through a closed list of calls and a write policy that refuses every write while read-only holds: key prefixes, keys, members, leases, users and roles in the tree, a guarded value edit, maintenance, and the agent’s closed table of metadata reads.',
   },
   exasol: { transport: 'WebSocket protocol' },
+  fhir: {
+    transport: 'FHIR REST API',
+    desc: 'The records of a server that speaks HL7® FHIR®: a search of one kind in the standard’s own form, checked by the server’s description before it is sent, and a single record with its history and each version. HL7 and FHIR are registered trademarks of Health Level Seven International, and their use does not constitute endorsement by HL7.',
+  },
   firebird: {
     transport: 'Firebird wire protocol',
     desc: 'Firebird SQL over the node-firebird driver: tables, views, procedures, functions, triggers and sequences in the tree, exact numerics read as text, and transactions held across statements.',
