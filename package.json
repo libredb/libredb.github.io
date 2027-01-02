@@ -36,7 +36,7 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@libredb/libredb": "0.3.1",
-    "@libredb/provider-catalog": "1.68.0",
+    "@libredb/provider-catalog": "1.70.0",
     "astro": "7.5.4"
   },
   "devDependencies": {
